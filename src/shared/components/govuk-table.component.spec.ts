@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { GovukTableComponent } from './govuk-table.component';
 import { RouterModule } from '@angular/router';
+import { GovukTableComponent } from '../../../projects/gov-ui/src/lib/components/govuk-table/govuk-table.component';
 
 describe('GovukTableComponent', () => {
   let component: GovukTableComponent;
@@ -8,12 +8,9 @@ describe('GovukTableComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [ GovukTableComponent ],
-      imports: [
-        RouterModule
-      ]
-    })
-    .compileComponents();
+      declarations: [GovukTableComponent],
+      imports: [RouterModule]
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -24,5 +21,15 @@ describe('GovukTableComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should expose its caption on a semantic table', () => {
+    component.caption = 'Transactions';
+    fixture.detectChanges();
+
+    const table = fixture.nativeElement.querySelector('table');
+
+    expect(table.getAttribute('role')).toBeNull();
+    expect(table.querySelector('caption').textContent.trim()).toBe('Transactions');
   });
 });

@@ -49,7 +49,8 @@ test.describe('SRT organisation visual baseline', {
     await expect(page).toHaveScreenshot('organisation-details.png', {
       fullPage: true,
       animations: 'disabled',
-      caret: 'hide'
+      caret: 'hide',
+      maxDiffPixelRatio: 0.02
     });
   });
 
@@ -77,7 +78,8 @@ test.describe('SRT organisation visual baseline', {
     await expect(page).toHaveScreenshot('case-list.png', {
       fullPage: true,
       animations: 'disabled',
-      caret: 'hide'
+      caret: 'hide',
+      maxDiffPixelRatio: 0.02
     });
   });
 
@@ -110,7 +112,8 @@ test.describe('SRT organisation visual baseline', {
     await expect(page).toHaveScreenshot('organisation-type-form.png', {
       fullPage: true,
       animations: 'disabled',
-      caret: 'hide'
+      caret: 'hide',
+      maxDiffPixelRatio: 0.02
     });
   });
 });

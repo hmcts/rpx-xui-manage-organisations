@@ -1,3 +1,6 @@
+@use "govuk-frontend/dist/govuk/base" as *;
+@use "../../sass/jui/settings/settings.general" as settings;
+
 /* ==========================================================================
    #CASEFILE
    This is just for demo purposes only. Not for production usage!
@@ -52,12 +55,16 @@
 
 
     &[data-page]::after {
-      @include govuk-font(16);
       color: $govuk-secondary-text-colour;
       content: attr(data-page);
-      line-height: 1;
       position: absolute; right: govuk-spacing(4);
       bottom: govuk-spacing(4);
+      @include govuk-font(16);
+
+      // Keep the original compact page-number height below the tablet breakpoint.
+      @include govuk-media-query($until: tablet, $media-type: screen) {
+        line-height: 1;
+      }
     }
 
   }
@@ -73,13 +80,13 @@
 
 
 .jui-casefile-list__item {
-  @include govuk-font(16);
   margin-bottom: govuk-spacing(1);
+  @include govuk-font(16);
 }
 
 
 .jui-casefile-list__link {
-  background-image: url(#{$jui-assets-path}icon-document.svg);
+  background-image: url(#{settings.$jui-assets-path}icon-document.svg);
   background-repeat: no-repeat;
   background-size: 15px 20px;
   background-position: 0 10px;
@@ -130,10 +137,10 @@
 }
 
 .jui-casefile-actions__list-item {
-  @include govuk-font(16);
   display: inline-block;
   margin-right: govuk-spacing(4);
 
+  @include govuk-font(16);
   &:last-child {
     margin-right: 0;
   }
@@ -141,5 +148,3 @@
 }
 
 // END CASE FILE ACTIONS
-
-

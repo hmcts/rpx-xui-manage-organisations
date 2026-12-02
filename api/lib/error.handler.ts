@@ -7,7 +7,6 @@ const logger = log4jui.getLogger('errorHandler');
 /**
  * Express error-handling middleware must keep the four-argument signature.
  */
-// eslint-disable-next-line no-unused-vars, no-shadow
 export default function errorHandler(err, req: Request, res: Response, next: NextFunction) {
   if (res.headersSent) {
     return next(err);
@@ -21,7 +20,9 @@ export default function errorHandler(err, req: Request, res: Response, next: Nex
     // remove any sensitive data
     delete err.request._header;
   }
-  logger._logger.error(err);
+  // Use the App Insights-aware logger so handled Express errors are recorded as
+  // exception telemetry as well as being written to the application log.
+  logger.error(err);
 
   const errorStatus = err.status ? err.status : 500;
   const errorContent = err.data ? err.data : { message: 'Internal Server Error' };

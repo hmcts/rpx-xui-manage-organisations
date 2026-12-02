@@ -1,9 +1,68 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, FormControl, FormGroup, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { CompanyHouseDetailsMessage } from '../../../register-org/models';
 import { RegisterComponent } from '../../containers/register/register-org.component';
 import { RegisterOrgService } from '../../services/register-org.service';
+
+// General company house number validation prefixes
+const COMPANY_HOUSE_PREFIXES = [
+  'AC', 'ZC', 'FC', 'GE', 'LP', 'OC', 'SE', 'SA', 'SZ', 'SF', 'GS', 'SL', 'SO', 'SC', 'ES',
+  'NA', 'NZ', 'NF', 'GN', 'NL', 'NC', 'R0', 'NI', 'EN',
+  // EXUI-5219 - Added additional company house number based on document (in ticket)
+  'IP', 'SP', 'IC', 'SI', 'NP', 'NV', 'RC', 'SR', 'NR', 'NO',
+  // EXUI-5219 - Not present in document but pre-existing
+  'SG', 'FE',
+  // EXUI-5082 - Not present in document but requested by HALO ticket
+  'BR', 'OE', 'RS'
+];
+
+// Special company house number validation patterns (e.g. RS12345, RS1234FI, RS123CUS, NI12345A)
+const COMPANY_HOUSE_PATTERNS = [
+  /^RS\d{5}$/,
+  /^RS\d{6}$/,
+  /^SO\d{6}$/,
+  /^RS\d{5}[WSRCZF]$/,
+  /^SO\d{5}[WSRCZF]$/,
+  /^RS\d{4}FI$/,
+  /^RS\d{4}RS$/,
+  /^RS\d{4}SA$/,
+  /^RS\d{4}IP$/,
+  /^RS\d{4}US$/,
+  /^RS\d{4}EN$/,
+  /^RS\d{4}AS$/,
+  /^SO\d{4}FI$/,
+  /^SO\d{4}RS$/,
+  /^SO\d{4}SA$/,
+  /^SO\d{4}IP$/,
+  /^SO\d{4}US$/,
+  /^SO\d{4}EN$/,
+  /^SO\d{4}AS$/,
+  /^RS\d{3}CUS$/,
+  /^SO\d{3}CUS$/,
+  /^NI\d{5}[\dA]$/,
+  /^SL\d{5}[\dA]$/,
+  /^OC[\dP]{5}[CWERTB]$/,
+  /^OC[\dP]{4}OC$/,
+  /^OC[\dP]{4}CU$/
+];
+
+// Sonar complained about complex validation so this was created to simplify and make it more readable
+const companyHouseNumberValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
+  const companyHouseNumber = control.value;
+
+  if (!companyHouseNumber) {
+    return null;
+  }
+
+  const hasKnownPrefix = COMPANY_HOUSE_PREFIXES.includes(companyHouseNumber.slice(0, 2));
+  const hasNumberPrefix = /^\d{2}$/.test(companyHouseNumber.slice(0, 2));
+  const hasValidStandardFormat = (hasKnownPrefix || hasNumberPrefix) && /^\d{5}[\dCR]$/.test(companyHouseNumber.slice(2));
+  const hasValidSpecialFormat = COMPANY_HOUSE_PATTERNS.some((pattern) => pattern.test(companyHouseNumber));
+
+  // Has to match the standard format or one of the special formats to be valid
+  return hasValidStandardFormat || hasValidSpecialFormat ? null : { pattern: true };
+};
 
 @Component({
   selector: 'app-company-house-details',
@@ -27,7 +86,7 @@ export class CompanyHouseDetailsComponent extends RegisterComponent implements O
     this.companyHouseFormGroup = new FormGroup({
       companyName: new FormControl(this.registrationData.companyName, Validators.required),
       companyHouseNumber: new FormControl(this.registrationData.companyHouseNumber,
-        Validators.pattern(/^(((AC|ZC|FC|GE|LP|OC|SE|SA|SZ|SF|GS|SL|SO|SC|ES|NA|NZ|NF|GN|NL|NC|R0|NI|EN|\d{2}|SG|FE)\d{5}(\d|C|R))|((RS|SO)\d{3}(\d{3}|\d{2}[WSRCZF]|\d(FI|RS|SA|IP|US|EN|AS)|CUS))|((NI|SL)\d{5}[\dA])|(OC(([\dP]{5}[CWERTB])|([\dP]{4}(OC|CU)))))$/)
+        companyHouseNumberValidator
       )
     });
   }

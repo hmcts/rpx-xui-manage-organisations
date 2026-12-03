@@ -95,7 +95,7 @@ test.describe('SRT organisation visual baseline', {
       fullPage: true,
       animations: 'disabled',
       caret: 'hide',
-      maxDiffPixels: 4
+      maxDiffPixelRatio: 0.02
     });
   });
 

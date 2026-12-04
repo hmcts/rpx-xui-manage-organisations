@@ -440,10 +440,13 @@ test.describe('register organisation accessibility @a11y', () => {
         await expect.soft(errorSummary, 'ATCE-3: invalid submission focuses the error summary').toBeFocused({ timeout: 3000 });
         for (const expectedError of validationState.expectedErrors) {
           await expect(registerOrganisationPage.validationSummaryError(expectedError)).toBeVisible();
-          await expect(page.getByRole('alert').getByRole('link', { name: expectedError, exact: true })).toBeVisible();
+          await expect.soft(
+            errorSummary.getByRole('link', { name: expectedError, exact: true }),
+            'ATCE-3: summary error has a visible link'
+          ).toBeVisible({ timeout: 3000 });
         }
-        if (await errorSummary.evaluate((element) => element === document.activeElement)) {
-          const firstErrorLink = errorSummary.getByRole('link').first();
+        const firstErrorLink = errorSummary.getByRole('link').first();
+        if ((await firstErrorLink.isVisible()) && await errorSummary.evaluate((element) => element === document.activeElement)) {
           const targetId = await firstErrorLink.evaluate((link) => {
             if (!(link instanceof HTMLAnchorElement)) {
               return null;

@@ -402,6 +402,38 @@ test.describe('register organisation accessibility @a11y', () => {
     await setupLocalRegistrationAccessibilityRoutes(page, baseURL);
   });
 
+  test(
+    'ATCE-16: distinct registration steps identify the page in the browser title',
+    {
+      tag: ['@e2e', '@a11y', '@registration']
+    },
+    async ({ page, registerOrganisationPage }, testInfo) => {
+      const steps = [
+        ['company-house-details', 'What is your organisation name and Companies House number?'],
+        ['payment-by-account', 'Does your organisation have a payment by account number?'],
+        ['payment-by-account-details', 'What PBA numbers does your organisation use?']
+      ] as const;
+      const titles: string[] = [];
+      for (const [path, heading] of steps) {
+        await registerOrganisationPage.openWorkflowPage(path);
+        await expect(page).toHaveURL(new RegExp(`/register-org-new/${path}$`));
+        await expect(page.getByRole('heading', { level: 1, name: heading, exact: true })).toBeVisible();
+        const expected = heading.replace(/[?]/g, '\\?');
+        await expect
+          .soft(page, `ATCE-16: ${path} starts with its page heading`)
+          .toHaveTitle(new RegExp(`^${expected}(?:\\s|$)`), { timeout: 3000 });
+        titles.push((await page.title()).trim());
+      }
+      expect
+        .soft(
+          new Set(titles).size,
+          `ATCE-16: distinct registration routes need distinct titles. Actual: ${JSON.stringify(titles)}`
+        )
+        .toBe(steps.length);
+      await auditRegistrationState(page, testInfo, 'registration title transitions');
+    }
+  );
+
   for (const registerOrganisationPageRoute of registerOrganisationPages) {
     test(
       `${registerOrganisationPageRoute.name} route has no automatically detectable accessibility violations`,
@@ -436,6 +468,9 @@ test.describe('register organisation accessibility @a11y', () => {
 
         await expect(page.locator(validationState.component)).toBeVisible();
         await expect(page.getByRole('alert')).toBeVisible();
+        await expect
+          .soft(page, 'ATCE-16: invalid registration starts the browser title with Error:')
+          .toHaveTitle(/^Error:\s*\S/, { timeout: 3000 });
         const errorSummary = page.locator('#errorSummary');
         await expect.soft(errorSummary, 'ATCE-3: invalid submission focuses the error summary').toBeFocused({ timeout: 3000 });
         for (const expectedError of validationState.expectedErrors) {

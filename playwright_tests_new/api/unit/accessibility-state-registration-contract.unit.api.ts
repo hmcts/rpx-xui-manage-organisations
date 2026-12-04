@@ -57,6 +57,18 @@ function registeredTestsMissingAccessibilityAudit(sourceText: string, fileName: 
   const visit = (node: ts.Node): void => {
     if (
       ts.isCallExpression(node) &&
+      ts.isPropertyAccessExpression(node.expression) &&
+      ts.isIdentifier(node.expression.expression) &&
+      node.expression.expression.text === 'test' &&
+      ['skip', 'fixme'].includes(node.expression.name.text) &&
+      (node.arguments[0]?.kind === ts.SyntaxKind.TrueKeyword ||
+        node.arguments.some((arg) => ts.isArrowFunction(arg) || ts.isFunctionExpression(arg)))
+    ) {
+      missingAuditTitles.push(node.arguments[0]?.getText(sourceFile) ?? '<unconditional skip>');
+      return;
+    }
+    if (
+      ts.isCallExpression(node) &&
       isRegisteredTestCall(node)
     ) {
       const callback = node.arguments.find((argument) => ts.isArrowFunction(argument) || ts.isFunctionExpression(argument));
@@ -112,5 +124,13 @@ test.describe('accessibility journey registration contract', { tag: '@svc-intern
     );
 
     expect(missing, 'Every registered accessibility callback must contain a shared audit call; this source check does not prove runtime execution').toEqual([]);
+  });
+
+  test('an unconditional skip cannot satisfy the guard even when the callback contains an audit', () => {
+    const skippedRegistration = ['test', 'skip'].join('.');
+    expect(registeredTestsMissingAccessibilityAudit(
+      `${skippedRegistration}('disabled state', async () => { await auditAccessibilityPage(); }); ${skippedRegistration}(true);`,
+      'disabled.a11y.spec.ts'
+    )).toEqual(['\'disabled state\'', 'true']);
   });
 });

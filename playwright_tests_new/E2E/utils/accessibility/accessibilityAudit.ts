@@ -95,24 +95,28 @@ export function isAccessibilityStrictMode(): boolean {
 }
 
 export async function auditAccessibilityPage(page: Page, testInfo: TestInfo, options: AccessibilityAuditOptions): Promise<void> {
-  const engines = resolveAccessibilityEngines(options.defaultEngines);
+  const engines = [...new Set([...resolveAccessibilityEngines(options.defaultEngines), ...options.defaultEngines])];
   const strict = options.strict ?? isAccessibilityStrictMode();
   const outcomes: EngineOutcome[] = [];
-  const nonColourCueViolations = await collectNonColourCueViolations(page);
-  if (nonColourCueViolations.length > 0) {
-    await testInfo.attach('non-colour-cue-accessibility.json', {
-      body: JSON.stringify(nonColourCueViolations, null, 2),
-      contentType: 'application/json'
+  try {
+    const violations = await collectNonColourCueViolations(page);
+    if (violations.length > 0) {
+      await testInfo.attach('non-colour-cue-accessibility.json', {
+        body: JSON.stringify(violations, null, 2),
+        contentType: 'application/json'
+      });
+    }
+    outcomes.push({
+      engine: 'non-colour-cues',
+      status: violations.length > 0 ? 'issues-found' : 'passed',
+      issueCount: violations.length,
+      unexpectedIssueCount: violations.length,
+      rules: violations.length > 0 ? ['visible-status-cue-without-text'] : [],
+      ...(violations.length > 0 ? { message: violations.join('; ') } : {})
     });
+  } catch {
+    outcomes.push({ engine: 'non-colour-cues', status: 'error', issueCount: 0, rules: [] });
   }
-  outcomes.push({
-    engine: 'non-colour-cues',
-    status: nonColourCueViolations.length > 0 ? 'issues-found' : 'passed',
-    issueCount: nonColourCueViolations.length,
-    unexpectedIssueCount: nonColourCueViolations.length,
-    rules: nonColourCueViolations.length > 0 ? ['visible-status-cue-without-text'] : [],
-    ...(nonColourCueViolations.length > 0 ? { message: nonColourCueViolations.join('; ') } : {})
-  });
 
   for (const [engine, run] of [
     ['axe', runAxeEngine],
@@ -151,9 +155,12 @@ export async function auditAccessibilityPage(page: Page, testInfo: TestInfo, opt
     outcomes
   });
 
-  const unexpectedIssues = outcomes.filter(
-    (outcome) => outcome.status === 'error' || (outcome.unexpectedIssueCount ?? outcome.issueCount) > 0
-  );
+  const failedEngines = outcomes.filter(({ status }) => status === 'error').map(({ engine }) => engine);
+  if (failedEngines.length > 0) {
+    throw new Error(`Accessibility audit incomplete for ${options.feature}: ${options.pageState}. Failed checks: ${failedEngines.join(', ')}.`);
+  }
+  testInfo.annotations?.push({ type: 'accessibility-state-audit', description: options.pageState });
+  const unexpectedIssues = outcomes.filter((outcome) => (outcome.unexpectedIssueCount ?? outcome.issueCount) > 0);
   if (unexpectedIssues.length > 0 && strict) {
     throw new Error(
       [

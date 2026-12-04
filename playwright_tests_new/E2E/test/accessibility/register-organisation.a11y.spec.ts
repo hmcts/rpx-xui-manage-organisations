@@ -1,3 +1,4 @@
+import { recordAccessibilityCheck } from '../../utils/accessibility/accessibilityCheckEvidence';
 import { setupLocalRegistrationAccessibilityRoutes } from '../../utils/test-setup/localRegistrationAccessibilityRoutes';
 import { test, expect } from '../../fixtures';
 import type { RegisterOrganisationPage } from '../../page-objects/pages/register-organisation.po';
@@ -413,23 +414,22 @@ test.describe('register organisation accessibility @a11y', () => {
         ['payment-by-account', 'Does your organisation have a payment by account number?'],
         ['payment-by-account-details', 'What PBA numbers does your organisation use?']
       ] as const;
-      const titles: string[] = [];
+      const titles: Array<{ path: string; title: string }> = [];
       for (const [path, heading] of steps) {
         await registerOrganisationPage.openWorkflowPage(path);
         await expect(page).toHaveURL(new RegExp(`/register-org-new/${path}$`));
         await expect(page.getByRole('heading', { level: 1, name: heading, exact: true })).toBeVisible();
         const expected = heading.replace(/[?]/g, '\\?');
-        await expect
-          .soft(page, `ATCE-16: ${path} starts with its page heading`)
-          .toHaveTitle(new RegExp(`^${expected}(?:\\s|$)`), { timeout: 3000 });
-        titles.push((await page.title()).trim());
+        await recordAccessibilityCheck(testInfo, path, 'ATCE-16', 'title starts with H1', () =>
+          expect.soft(page).toHaveTitle(new RegExp(`^${expected}(?:\\s|$)`), { timeout: 3000 })
+        );
+        titles.push({ path, title: (await page.title()).trim() });
       }
-      expect
-        .soft(
-          new Set(titles).size,
-          `ATCE-16: distinct registration routes need distinct titles. Actual: ${JSON.stringify(titles)}`
-        )
-        .toBe(steps.length);
+      for (const { path, title } of titles) {
+        await recordAccessibilityCheck(testInfo, path, 'ATCE-16', 'distinct title', () => {
+          expect.soft(titles.filter((entry) => entry.title === title), `ATCE-16: ${path} needs a distinct title`).toHaveLength(1);
+        });
+      }
       await auditRegistrationState(page, testInfo, 'registration title transitions');
     }
   );
@@ -468,9 +468,9 @@ test.describe('register organisation accessibility @a11y', () => {
 
         await expect(page.locator(validationState.component)).toBeVisible();
         await expect(page.getByRole('alert')).toBeVisible();
-        await expect
-          .soft(page, 'ATCE-16: invalid registration starts the browser title with Error:')
-          .toHaveTitle(/^Error:\s*\S/, { timeout: 3000 });
+        await recordAccessibilityCheck(testInfo, `${validationState.name} error state`, 'ATCE-16', 'error title prefix', () =>
+          expect.soft(page).toHaveTitle(/^Error:\s*\S/, { timeout: 3000 })
+        );
         const errorSummary = page.locator('#errorSummary');
         await expect.soft(errorSummary, 'ATCE-3: invalid submission focuses the error summary').toBeFocused({ timeout: 3000 });
         for (const expectedError of validationState.expectedErrors) {
@@ -521,23 +521,40 @@ test.describe('register organisation accessibility @a11y', () => {
     const startButton = page.getByRole('button', { name: 'Start' });
     await startButton.focus();
     await page.keyboard.press('Enter');
-    await expect(page).toHaveURL(/\/register-org-new\/company-house-details$/);
-    await expect(registerOrganisationPage.organisationNameInput).toBeVisible();
+    const nextRoute = /\/register-org-new\/organisation-type$/;
+    await recordAccessibilityCheck(testInfo, 'Before registration starts', 'ATCE-15', 'Enter opens organisation type', () =>
+      expect.soft(page).toHaveURL(nextRoute, { timeout: 3000 })
+    );
+    if (await startButton.isVisible() && /\/register-org-new\/register$/.test(page.url())) {
+      await startButton.click();
+    }
+    await expect(page).toHaveURL(nextRoute);
+    await expect(registerOrganisationPage.solicitorOrganisationTypeRadio).toBeVisible();
     await auditRegistrationState(page, testInfo, 'keyboard confirmation and start controls');
   });
 
   test('keyboard skip link moves focus to the registration form', async ({ page, registerOrganisationPage }, testInfo) => {
     await registerOrganisationPage.openWorkflowPage('company-house-details');
+    await expect(registerOrganisationPage.organisationNameInput).toBeVisible();
     await page.keyboard.press('Tab');
 
     const skipLink = page.getByRole('link', { name: 'Skip to main content' });
-    await expect(skipLink).toBeFocused();
-    await page.keyboard.press('Enter');
-    await expect(page.getByRole('main')).toBeFocused();
-    await page.keyboard.press('Tab');
-    await expect(registerOrganisationPage.organisationNameInput).toBeFocused();
-    await page.keyboard.type('Keyboard entered organisation');
-    await expect(registerOrganisationPage.organisationNameInput).toHaveValue('Keyboard entered organisation');
+    await recordAccessibilityCheck(testInfo, 'Company House details', 'ATCE-7', 'skip link moves keyboard focus', async () => {
+      const focused = page.locator(':focus');
+      await expect.soft(skipLink).toBeFocused({ timeout: 3000 });
+      if (!(await skipLink.and(focused).count())) {
+        return;
+      }
+      await page.keyboard.press('Enter');
+      await expect.soft(page.getByRole('main')).toBeFocused({ timeout: 3000 });
+      await page.keyboard.press('Tab');
+      await expect.soft(registerOrganisationPage.organisationNameInput).toBeFocused({ timeout: 3000 });
+      if (!(await registerOrganisationPage.organisationNameInput.and(focused).count())) {
+        return;
+      }
+      await page.keyboard.type('Keyboard entered organisation');
+      await expect.soft(registerOrganisationPage.organisationNameInput).toHaveValue('Keyboard entered organisation');
+    });
     await auditRegistrationState(page, testInfo, 'keyboard skip-link navigation');
   });
 

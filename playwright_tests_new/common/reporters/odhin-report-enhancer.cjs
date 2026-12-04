@@ -425,7 +425,7 @@ function isNonNegativeInteger(value) {
 
 function isValidAccessibilityOutcome(outcome) {
   return !!outcome &&
-    ['axe', 'wave-like', 'screen-reader'].includes(outcome.engine) &&
+    ['axe', 'wave-like', 'screen-reader', 'non-colour-cues'].includes(outcome.engine) &&
     ['passed', 'issues-found', 'error'].includes(outcome.status) &&
     isNonNegativeInteger(outcome.issueCount) &&
     (outcome.knownIssueCount == null || isNonNegativeInteger(outcome.knownIssueCount)) &&

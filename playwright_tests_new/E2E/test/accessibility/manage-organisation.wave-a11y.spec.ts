@@ -1,4 +1,6 @@
-import { expect, test } from '../../fixtures';
+import { attachAtceCoverage } from '../../utils/accessibility/atceCoverage';
+import { setupLocalRegistrationAccessibilityRoutes } from '../../utils/test-setup/localRegistrationAccessibilityRoutes';
+import { expect, test } from '../../utils/test-setup/manageOrganisationAccessibilityFixture';
 import { attachWaveLikeAccessibilityEvidence, collectWaveLikeAccessibilityViolations } from '../../utils/accessibility/waveLikeAccessibility';
 import type { RegisterOrganisationPage } from '../../page-objects/pages/register-organisation.po';
 import { createRegisterOrganisationData } from '../../utils/test-setup/register-organisation-data';
@@ -34,8 +36,18 @@ const expectWaveLikeAccessibility = async (
   page: Parameters<typeof collectWaveLikeAccessibilityViolations>[0],
   testInfo: Parameters<typeof attachWaveLikeAccessibilityEvidence>[1]
 ): Promise<void> => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  const viewportWidth = await page.evaluate(() => window.innerWidth);
+  const documentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect.soft(documentWidth, 'The page should reflow without horizontal scrolling at 320 CSS pixels').toBeLessThanOrEqual(
+    viewportWidth
+  );
   const violations = await collectWaveLikeAccessibilityViolations(page);
   await attachWaveLikeAccessibilityEvidence(page, testInfo, violations);
+  await attachAtceCoverage(testInfo, testInfo.title, [
+    { engine: 'wave-like', status: violations.length ? 'issues-found' : 'passed', rules: violations.map(({ rule }) => rule) }
+  ], [{ criterion: 13, name: '320 CSS pixel reflow', status: documentWidth <= viewportWidth ? 'passed' : 'failed' }]);
+
   expect(
     violations,
     [
@@ -312,34 +324,42 @@ const registerOrganisationJourneyStates = [
   }
 ] as const satisfies readonly RegisterOrganisationJourneyState[];
 
-test.describe('Manage Organisation WAVE-like accessibility @wave-a11y', () => {
-  test.beforeEach(async ({ signedInPage }) => {
-    await expect(signedInPage.getByRole('link', { name: 'Organisation', exact: true })).toBeVisible();
+test.describe('Manage Organisation WAVE-like accessibility @wave-a11y', {
+  annotation: { type: 'accessibility-scan-profile', description: 'wave-like' }
+}, () => {
+  test.beforeEach(async ({ page, baseURL }) => {
+    await setupLocalRegistrationAccessibilityRoutes(page, baseURL);
   });
 
-  test('organisation details page passes WAVE-like structural checks', async ({ signedInPage, organisationPage }, testInfo) => {
-    await organisationPage.open();
-    await expect(organisationPage.heading).toBeVisible();
-    await expect(organisationPage.root).toBeVisible();
-    await expectWaveLikeAccessibility(signedInPage, testInfo);
-  });
+  test.describe('signed-in organisation management', () => {
+    test.beforeEach(async ({ signedInPage }) => {
+      await expect(signedInPage.getByRole('link', { name: 'Organisation', exact: true })).toBeVisible();
+    });
 
-  test('users page passes WAVE-like structural checks', async ({ signedInPage, usersPage }, testInfo) => {
-    await usersPage.open();
-    await expect(usersPage.heading).toBeVisible();
-    await expect(usersPage.inviteUserButton).toBeVisible();
-    await expect(usersPage.userList).toBeVisible();
-    await expectWaveLikeAccessibility(signedInPage, testInfo);
-  });
+    test('organisation details page passes WAVE-like structural checks', async ({ signedInPage, organisationPage }, testInfo) => {
+      await organisationPage.open();
+      await expect(organisationPage.heading).toBeVisible();
+      await expect(organisationPage.root).toBeVisible();
+      await expectWaveLikeAccessibility(signedInPage, testInfo);
+    });
 
-  test('invite user validation state passes WAVE-like structural checks', async ({ signedInPage, usersPage }, testInfo) => {
-    await usersPage.open();
-    await usersPage.openInviteUser();
-    await usersPage.submitInvite();
-    await expect(usersPage.validationSummaryError('Enter first name')).toBeVisible();
-    await expect(usersPage.validationSummaryError('Enter last name')).toBeVisible();
-    await expect(usersPage.validationSummaryError('Enter a valid email address')).toBeVisible();
-    await expectWaveLikeAccessibility(signedInPage, testInfo);
+    test('users page passes WAVE-like structural checks', async ({ signedInPage, usersPage }, testInfo) => {
+      await usersPage.open();
+      await expect(usersPage.heading).toBeVisible();
+      await expect(usersPage.inviteUserButton).toBeVisible();
+      await expect(usersPage.userList).toBeVisible();
+      await expectWaveLikeAccessibility(signedInPage, testInfo);
+    });
+
+    test('invite user validation state passes WAVE-like structural checks', async ({ signedInPage, usersPage }, testInfo) => {
+      await usersPage.open();
+      await usersPage.openInviteUser();
+      await usersPage.submitInvite();
+      await expect(usersPage.validationSummaryError('Enter first name')).toBeVisible();
+      await expect(usersPage.validationSummaryError('Enter last name')).toBeVisible();
+      await expect(usersPage.validationSummaryError('Enter a valid email address')).toBeVisible();
+      await expectWaveLikeAccessibility(signedInPage, testInfo);
+    });
   });
 
   test('register organisation before-you-start page passes WAVE-like structural checks', async ({

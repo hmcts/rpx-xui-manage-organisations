@@ -436,35 +436,38 @@ test.describe('register organisation accessibility @a11y', () => {
 
         await expect(page.locator(validationState.component)).toBeVisible();
         await expect(page.getByRole('alert')).toBeVisible();
-        await expect(page.locator('#errorSummary')).toBeFocused();
+        const errorSummary = page.locator('#errorSummary');
+        await expect.soft(errorSummary, 'ATCE-3: invalid submission focuses the error summary').toBeFocused({ timeout: 3000 });
         for (const expectedError of validationState.expectedErrors) {
           await expect(registerOrganisationPage.validationSummaryError(expectedError)).toBeVisible();
           await expect(page.getByRole('alert').getByRole('link', { name: expectedError, exact: true })).toBeVisible();
         }
-        const firstErrorLink = page.locator('#errorSummary').getByRole('link').first();
-        const targetId = await firstErrorLink.evaluate((link) => {
-          if (!(link instanceof HTMLAnchorElement)) {
-            return null;
+        if (await errorSummary.evaluate((element) => element === document.activeElement)) {
+          const firstErrorLink = errorSummary.getByRole('link').first();
+          const targetId = await firstErrorLink.evaluate((link) => {
+            if (!(link instanceof HTMLAnchorElement)) {
+              return null;
+            }
+            const targetUrl = new URL(link.href);
+            const currentUrl = new URL(location.href);
+            if (targetUrl.origin !== currentUrl.origin || targetUrl.pathname !== currentUrl.pathname || targetUrl.search !== currentUrl.search) {
+              return null;
+            }
+            try {
+              return decodeURIComponent(targetUrl.hash.slice(1));
+            } catch {
+              return null;
+            }
+          });
+          expect.soft(targetId, 'ATCE-3: the first summary link has a same-page target').toBeTruthy();
+          await page.keyboard.press('Tab');
+          await expect.soft(firstErrorLink, 'ATCE-3: Tab reaches the summary link').toBeFocused({ timeout: 3000 });
+          if (targetId && await firstErrorLink.evaluate((element) => element === document.activeElement)) {
+            await page.keyboard.press('Enter');
+            await expect.configure({ soft: true }).poll(() => page.evaluate((id) => Boolean(
+              document.activeElement && document.getElementById(id)?.contains(document.activeElement)
+            ), targetId), { message: 'ATCE-3: Enter focuses the invalid field or a control in its group', timeout: 3000 }).toBe(true);
           }
-          const targetUrl = new URL(link.href);
-          const currentUrl = new URL(location.href);
-          if (targetUrl.origin !== currentUrl.origin || targetUrl.pathname !== currentUrl.pathname || targetUrl.search !== currentUrl.search) {
-            return null;
-          }
-          try {
-            return decodeURIComponent(targetUrl.hash.slice(1));
-          } catch {
-            return null;
-          }
-        });
-        expect.soft(targetId, 'ATCE-3: the first summary link has a same-page target').toBeTruthy();
-        await page.keyboard.press('Tab');
-        await expect.soft(firstErrorLink, 'ATCE-3: Tab reaches the summary link').toBeFocused();
-        if (targetId && await firstErrorLink.evaluate((element) => element === document.activeElement)) {
-          await page.keyboard.press('Enter');
-          await expect.configure({ soft: true }).poll(() => page.evaluate((id) => Boolean(
-            document.activeElement && document.getElementById(id)?.contains(document.activeElement)
-          ), targetId), { message: 'ATCE-3: Enter focuses the invalid field or a control in its group' }).toBe(true);
         }
         await auditRegistrationState(page, testInfo, `${validationState.name} error state`);
       }

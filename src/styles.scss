@@ -4,6 +4,10 @@
 @use '../node_modules/@angular/material/prebuilt-themes/indigo-pink.css';
 @use "../node_modules/govuk-frontend/dist/govuk/base" as *;
 
+ccd-case-list .govuk-table__caption {
+  @include govuk-visually-hidden;
+}
+
 // Path to assets for use with the file-url function
 // in the govuk frontend toolkit"s url-helpers partial
 $path: "";

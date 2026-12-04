@@ -32,7 +32,8 @@
       @if (cases.length > 0 && tableConfig) {
       <ccd-case-list [cases]="cases" [selectedCases]="selectedCases" [tableConfig]="tableConfig"
         [selectionEnabled]="true" (selection)="onCaseSelection($event)" (pageChange)="onPaginationHandler($event)"
-        [currentPageNo]="currentPageNo" [totalResultsCount]="totalCases" [pageSize]="paginationPageSize">
+        [currentPageNo]="currentPageNo" [totalResultsCount]="totalCases" [pageSize]="paginationPageSize"
+        [caption]="currentCaseType + ' cases'">
       </ccd-case-list>
       }
     </div>

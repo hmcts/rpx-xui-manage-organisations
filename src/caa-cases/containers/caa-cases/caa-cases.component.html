@@ -99,7 +99,8 @@
                     (pageChange)="onPaginationHandler($event)"
                     [currentPageNo]="currentPageNo"
                     [totalResultsCount]="totalCases"
-                    [pageSize]="paginationPageSize">
+                    [pageSize]="paginationPageSize"
+                    [caption]="currentCaseType + ' cases'">
                   </ccd-case-list>
                 </div>
               }

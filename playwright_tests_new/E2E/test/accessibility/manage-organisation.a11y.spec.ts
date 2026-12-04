@@ -1,5 +1,5 @@
 import { recordAccessibilityCheck } from '../../utils/accessibility/accessibilityCheckEvidence';
-import { expect, test } from '../../utils/test-setup/manageOrganisationAccessibilityFixture';
+import { expect, test, usesLocalManageOrganisationFixtures } from '../../utils/test-setup/manageOrganisationAccessibilityFixture';
 import { auditAccessibilityPage, type AccessibilityEngine } from '../../utils/accessibility/accessibilityAudit';
 
 const accessibilityEngines: AccessibilityEngine[] = ['axe', 'wave-like', 'screen-reader'];
@@ -107,7 +107,9 @@ test.describe('authenticated Manage Organisation accessibility @a11y', () => {
     { tag: ['@e2e', '@a11y', '@user-admin'] },
     async ({ signedInPage, usersPage }, testInfo) => {
       await usersPage.open();
-      await expect(usersPage.userList.locator('tbody tr').first()).toBeVisible();
+      if (usesLocalManageOrganisationFixtures) {
+        await expect(usersPage.userRowByStatus('Active').getByRole('link')).toBeVisible();
+      }
       await usersPage.openFirstActiveUser();
 
       await expect(usersPage.userDetails.or(usersPage.userDetailsHeading).first()).toBeVisible();

@@ -21,7 +21,10 @@ import { UnassignedCasesPage } from '../../../integration/page-objects/unassigne
 
 const sharedEngines: AccessibilityEngine[] = ['axe', 'wave-like', 'screen-reader'];
 
-test.describe('case sharing accessibility', { tag: ['@e2e', '@integration-case-sharing', '@a11y'] }, () => {
+test.describe('case sharing accessibility', {
+  tag: ['@e2e', '@integration-case-sharing', '@a11y'],
+  annotation: { type: 'accessibility-expected-scans', description: '4' }
+}, () => {
   test.afterEach(async ({ page }, testInfo) => {
     const prefix = testInfo.title.startsWith('unassigned ') ? 'unassigned' : 'assigned';
     const expected = ['cases list', 'case-share form', 'case-share confirmation', 'case-share complete']

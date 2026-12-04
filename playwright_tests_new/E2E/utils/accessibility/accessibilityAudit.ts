@@ -1,3 +1,4 @@
+import { attachAtceCoverage } from './atceCoverage';
 import type { Page, TestInfo } from '@playwright/test';
 import { attachAccessibilityEvidence, runAxeAudit } from './axeEvidence';
 import {
@@ -139,6 +140,8 @@ export async function auditAccessibilityPage(page: Page, testInfo: TestInfo, opt
       });
     }
   }
+
+  await attachAtceCoverage(testInfo, `${options.feature} / ${options.pageState}`, outcomes);
 
   await attachAccessibilityAuditSummary(testInfo, {
     feature: options.feature,

@@ -1,3 +1,4 @@
+import { attachAtceCoverage } from '../../utils/accessibility/atceCoverage';
 import { setupLocalRegistrationAccessibilityRoutes } from '../../utils/test-setup/localRegistrationAccessibilityRoutes';
 import { expect, test } from '../../fixtures';
 import { attachWaveLikeAccessibilityEvidence, collectWaveLikeAccessibilityViolations } from '../../utils/accessibility/waveLikeAccessibility';
@@ -43,6 +44,10 @@ const expectWaveLikeAccessibility = async (
   );
   const violations = await collectWaveLikeAccessibilityViolations(page);
   await attachWaveLikeAccessibilityEvidence(page, testInfo, violations);
+  await attachAtceCoverage(testInfo, testInfo.title, [
+    { engine: 'wave-like', status: violations.length ? 'issues-found' : 'passed', rules: violations.map(({ rule }) => rule) }
+  ], [{ criterion: 13, name: '320 CSS pixel reflow', status: documentWidth <= viewportWidth ? 'passed' : 'failed' }]);
+
   expect(
     violations,
     [
@@ -319,7 +324,9 @@ const registerOrganisationJourneyStates = [
   }
 ] as const satisfies readonly RegisterOrganisationJourneyState[];
 
-test.describe('Manage Organisation WAVE-like accessibility @wave-a11y', () => {
+test.describe('Manage Organisation WAVE-like accessibility @wave-a11y', {
+  annotation: { type: 'accessibility-scan-profile', description: 'wave-like' }
+}, () => {
   test.beforeEach(async ({ page, baseURL }) => {
     await setupLocalRegistrationAccessibilityRoutes(page, baseURL);
   });

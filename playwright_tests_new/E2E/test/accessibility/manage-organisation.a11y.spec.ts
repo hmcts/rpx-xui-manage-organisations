@@ -107,6 +107,7 @@ test.describe('authenticated Manage Organisation accessibility @a11y', () => {
     { tag: ['@e2e', '@a11y', '@user-admin'] },
     async ({ signedInPage, usersPage }, testInfo) => {
       await usersPage.open();
+      await expect(usersPage.userList.locator('tbody tr').first()).toBeVisible();
       await usersPage.openFirstActiveUser();
 
       await expect(usersPage.userDetails.or(usersPage.userDetailsHeading).first()).toBeVisible();

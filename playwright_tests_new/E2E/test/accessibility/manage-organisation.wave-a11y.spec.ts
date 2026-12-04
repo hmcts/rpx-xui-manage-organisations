@@ -1,6 +1,6 @@
 import { attachAtceCoverage } from '../../utils/accessibility/atceCoverage';
 import { setupLocalRegistrationAccessibilityRoutes } from '../../utils/test-setup/localRegistrationAccessibilityRoutes';
-import { expect, test } from '../../fixtures';
+import { expect, test } from '../../utils/test-setup/manageOrganisationAccessibilityFixture';
 import { attachWaveLikeAccessibilityEvidence, collectWaveLikeAccessibilityViolations } from '../../utils/accessibility/waveLikeAccessibility';
 import type { RegisterOrganisationPage } from '../../page-objects/pages/register-organisation.po';
 import { createRegisterOrganisationData } from '../../utils/test-setup/register-organisation-data';

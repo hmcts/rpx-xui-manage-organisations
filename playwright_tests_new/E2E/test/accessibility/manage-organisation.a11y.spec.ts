@@ -1,4 +1,5 @@
-import { expect, test } from '../../fixtures';
+import { recordAccessibilityCheck } from '../../utils/accessibility/accessibilityCheckEvidence';
+import { expect, test } from '../../utils/test-setup/manageOrganisationAccessibilityFixture';
 import { auditAccessibilityPage, type AccessibilityEngine } from '../../utils/accessibility/accessibilityAudit';
 
 const accessibilityEngines: AccessibilityEngine[] = ['axe', 'wave-like', 'screen-reader'];
@@ -63,7 +64,12 @@ test.describe('authenticated Manage Organisation accessibility @a11y', () => {
       await usersPage.open();
       await usersPage.inviteUserButton.focus();
       await signedInPage.keyboard.press('Enter');
-
+      await recordAccessibilityCheck(testInfo, 'Invite user form', 'ATCE-15', 'Enter opens the invite form', () =>
+        expect.soft(usersPage.inviteUserHeading).toBeVisible({ timeout: 3000 })
+      );
+      if (!(await usersPage.inviteUserHeading.isVisible())) {
+        await usersPage.openInviteUser();
+      }
       await expect(usersPage.inviteUserHeading).toBeVisible();
       await expect(usersPage.firstNameInput).toBeVisible();
       await expect(usersPage.lastNameInput).toBeVisible();
@@ -83,12 +89,12 @@ test.describe('authenticated Manage Organisation accessibility @a11y', () => {
       await expect(usersPage.validationSummaryError('Enter first name')).toBeVisible();
       await expect(usersPage.validationSummaryError('Enter last name')).toBeVisible();
       await expect(usersPage.validationSummaryError('Enter a valid email address')).toBeVisible();
-      await expect(signedInPage.locator('#errorSummary')).toBeFocused();
-      await expect(signedInPage.getByRole('alert').getByRole('link', { name: 'Enter first name', exact: true })).toBeVisible();
-      await expect(signedInPage.getByRole('alert').getByRole('link', { name: 'Enter last name', exact: true })).toBeVisible();
-      await expect(
-        signedInPage.getByRole('alert').getByRole('link', { name: 'Enter a valid email address', exact: true })
-      ).toBeVisible();
+      await recordAccessibilityCheck(testInfo, 'Invite user validation', 'ATCE-3', 'Focused summary with links for all invalid fields', async () => {
+        await expect.soft(signedInPage.locator('#errorSummary')).toBeFocused({ timeout: 3000 });
+        for (const name of ['Enter first name', 'Enter last name', 'Enter a valid email address']) {
+          await expect.soft(signedInPage.getByRole('alert').getByRole('link', { name, exact: true })).toBeVisible({ timeout: 3000 });
+        }
+      });
       if (!(await usersPage.isManageUserPage())) {
         await expect(usersPage.validationSummaryError('You must select at least one action')).toBeVisible();
       }

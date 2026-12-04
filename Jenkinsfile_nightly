@@ -395,6 +395,7 @@ withNightlyPipeline(type, product, component) {
                     },
                     playwrightAccessibility: {
                         stage('Playwright Accessibility Tests') {
+                            sh 'rm -f functional-output/tests/playwright-accessibility/scan-coverage.json'
                             try {
                                 withEnv(playwrightBrowsersEnv() + [
                                     "PLAYWRIGHT_IGNORE_GLOBAL_EXCLUDES=${params.PLAYWRIGHT_IGNORE_GLOBAL_EXCLUDES ? 'true' : 'false'}",
@@ -404,7 +405,9 @@ withNightlyPipeline(type, product, component) {
                                     "PW_SESSION_CAPTURE_FAILURE_TTL_MS=0",
                                     "PLAYWRIGHT_SKIP_INSTALL=true"
                                 ]) {
-                                    yarnBuilder.yarn('test:accessibility:playwright')
+                                    withEnv(['PW_ACCESSIBILITY_GATE_REPORT=functional-output/tests/playwright-accessibility/scan-coverage.json']) {
+                                        yarnBuilder.yarn('test:accessibility:playwright')
+                                    }
                                 }
                             } catch (Exception e) {
                                 echo "[parallel-report-gathering] Playwright Accessibility failed but is non-blocking: ${e.getClass().getName()}: ${e.getMessage()}"
@@ -416,6 +419,8 @@ withNightlyPipeline(type, product, component) {
                                     echo "[playwright-accessibility] Report publish wrapper failed but is non-blocking: ${publishException.getClass().getName()}: ${publishException.getMessage()}"
                                 }
                             }
+                            archiveArtifacts allowEmptyArchive: true, artifacts: 'functional-output/tests/playwright-accessibility/scan-coverage.json'
+                            sh 'node scripts/accessibility-scan-gate.cjs functional-output/tests/playwright-accessibility/scan-coverage.json'
                         }
                     },
                     playwrightE2E: {

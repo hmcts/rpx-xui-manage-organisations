@@ -231,5 +231,8 @@ export const resolveReporters = (options: ReporterOptions, baseUrl: string, env:
       { outputFile: env.PLAYWRIGHT_PERFETTO_OUTPUT_FILE || `${resolveOutputDir(env)}/perfetto.json` },
     ]);
   }
+  if (env.PW_ACCESSIBILITY_GATE_REPORT) {
+    reporters.unshift(['./scripts/accessibility-scan-gate.cjs', { outputFile: env.PW_ACCESSIBILITY_GATE_REPORT }]);
+  }
   return reporters;
 };

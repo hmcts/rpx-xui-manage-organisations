@@ -38,8 +38,10 @@ const { version: appVersion } = JSON.parse(readFileSync(resolve(process.cwd(), '
 
 const config = defineConfig({
   outputDir,
-  testDir: 'playwright_tests_new/E2E',
-  testMatch: ['**/test/**/*.spec.ts'],
+  testDir: process.env.PW_ACCESSIBILITY_GATE_REPORT ? 'playwright_tests_new' : 'playwright_tests_new/E2E',
+  testMatch: process.env.PW_ACCESSIBILITY_GATE_REPORT
+    ? ['**/E2E/test/**/*.spec.ts', '**/integration/test/accessibility/*.a11y.spec.ts']
+    : ['**/test/**/*.spec.ts'],
   testIgnore: [
     '**/test/smoke/smokeTest.spec.ts',
     ...(process.env.PLAYWRIGHT_INCLUDE_A11Y === 'true' ? [] : ['**/*.a11y.spec.ts']),

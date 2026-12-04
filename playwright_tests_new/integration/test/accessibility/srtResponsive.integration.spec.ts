@@ -16,11 +16,13 @@ test.describe('Manage Organisations SRT responsive evidence', { tag: ['@integrat
     await expect(casesPage.caseList.getByRole('row').nth(1)).toBeVisible();
     await expect(page.getByRole('link', { name: 'Cases', exact: true })).toBeVisible();
 
-    const layout = await page.evaluate(() => ({
+    const main = page.getByRole('main');
+    await expect(main).toBeVisible();
+    const layout = await main.evaluate((element) => ({
       viewportWidth: window.innerWidth,
       documentWidth: document.documentElement.scrollWidth,
-      mainWidth: document.querySelector('main')?.scrollWidth ?? 0,
-      mainClientWidth: document.querySelector('main')?.clientWidth ?? 0
+      mainWidth: element.scrollWidth,
+      mainClientWidth: element.clientWidth
     }));
 
     expect(layout.documentWidth, `Document should not overflow at ${layout.viewportWidth}px`).toBeLessThanOrEqual(

@@ -7,12 +7,23 @@ const auditManageOrganisationPage = async (
   page: Parameters<typeof auditAccessibilityPage>[0],
   testInfo: Parameters<typeof auditAccessibilityPage>[1],
   pageState: string
-): Promise<void> =>
-  auditAccessibilityPage(page, testInfo, {
+): Promise<void> => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  const viewportWidth = await page.evaluate(() => window.innerWidth);
+  const documentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(documentWidth, 'The page should reflow without horizontal scrolling at 320 CSS pixels').toBeLessThanOrEqual(
+    viewportWidth
+  );
+  await page.keyboard.press('Tab');
+  const keyboardReachedFocusableElement = await page.evaluate(() => document.activeElement !== document.body);
+  expect(keyboardReachedFocusableElement, 'Tab should move focus to a visible page control').toBe(true);
+  await expect(page.locator(':focus')).toBeVisible();
+  await auditAccessibilityPage(page, testInfo, {
     defaultEngines: accessibilityEngines,
     feature: 'Manage Organisations',
     pageState
   });
+};
 
 test.describe('authenticated Manage Organisation accessibility @a11y', () => {
   test.beforeEach(async ({ signedInPage }) => {
@@ -40,6 +51,7 @@ test.describe('authenticated Manage Organisation accessibility @a11y', () => {
       await expect(usersPage.heading).toBeVisible();
       await expect(usersPage.inviteUserButton).toBeVisible();
       await expect(usersPage.userList).toBeVisible();
+      await expect(usersPage.userList.locator('tbody tr td:nth-child(3)').first()).toHaveText(/\S/);
       await auditManageOrganisationPage(signedInPage, testInfo, 'users list');
     }
   );
@@ -49,7 +61,8 @@ test.describe('authenticated Manage Organisation accessibility @a11y', () => {
     { tag: ['@e2e', '@a11y', '@user-admin'] },
     async ({ signedInPage, usersPage }, testInfo) => {
       await usersPage.open();
-      await usersPage.openInviteUser();
+      await usersPage.inviteUserButton.focus();
+      await signedInPage.keyboard.press('Enter');
 
       await expect(usersPage.inviteUserHeading).toBeVisible();
       await expect(usersPage.firstNameInput).toBeVisible();
@@ -70,6 +83,12 @@ test.describe('authenticated Manage Organisation accessibility @a11y', () => {
       await expect(usersPage.validationSummaryError('Enter first name')).toBeVisible();
       await expect(usersPage.validationSummaryError('Enter last name')).toBeVisible();
       await expect(usersPage.validationSummaryError('Enter a valid email address')).toBeVisible();
+      await expect(signedInPage.locator('#errorSummary')).toBeFocused();
+      await expect(signedInPage.getByRole('alert').getByRole('link', { name: 'Enter first name', exact: true })).toBeVisible();
+      await expect(signedInPage.getByRole('alert').getByRole('link', { name: 'Enter last name', exact: true })).toBeVisible();
+      await expect(
+        signedInPage.getByRole('alert').getByRole('link', { name: 'Enter a valid email address', exact: true })
+      ).toBeVisible();
       if (!(await usersPage.isManageUserPage())) {
         await expect(usersPage.validationSummaryError('You must select at least one action')).toBeVisible();
       }

@@ -13,6 +13,7 @@ import {
   collectScreenReaderLikeAccessibilityViolations
 } from './screenReaderLikeAccessibility';
 import { attachWaveLikeAccessibilityEvidence, collectWaveLikeAccessibilityViolations } from './waveLikeAccessibility';
+import { collectNonColourCueViolations } from './nonColourCueAccessibility';
 
 export type AccessibilityEngine = 'axe' | 'wave-like' | 'screen-reader';
 
@@ -25,7 +26,7 @@ export interface AccessibilityAuditOptions {
 }
 
 type EngineOutcome = {
-  engine: AccessibilityEngine;
+  engine: AccessibilityEngine | 'non-colour-cues';
   status: 'passed' | 'issues-found' | 'error';
   issueCount: number;
   knownIssueCount?: number;
@@ -97,6 +98,21 @@ export async function auditAccessibilityPage(page: Page, testInfo: TestInfo, opt
   const engines = resolveAccessibilityEngines(options.defaultEngines);
   const strict = options.strict ?? isAccessibilityStrictMode();
   const outcomes: EngineOutcome[] = [];
+  const nonColourCueViolations = await collectNonColourCueViolations(page);
+  if (nonColourCueViolations.length > 0) {
+    await testInfo.attach('non-colour-cue-accessibility.json', {
+      body: JSON.stringify(nonColourCueViolations, null, 2),
+      contentType: 'application/json'
+    });
+  }
+  outcomes.push({
+    engine: 'non-colour-cues',
+    status: nonColourCueViolations.length > 0 ? 'issues-found' : 'passed',
+    issueCount: nonColourCueViolations.length,
+    unexpectedIssueCount: nonColourCueViolations.length,
+    rules: nonColourCueViolations.length > 0 ? ['visible-status-cue-without-text'] : [],
+    ...(nonColourCueViolations.length > 0 ? { message: nonColourCueViolations.join('; ') } : {})
+  });
 
   for (const [engine, run] of [
     ['axe', runAxeEngine],

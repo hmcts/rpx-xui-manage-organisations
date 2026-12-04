@@ -26,6 +26,15 @@ test.describe('PBA management accessibility', {
     await expect(page.getByRole('textbox', { name: 'PBA Number' })).toBeVisible();
     await expect(pbaManagementPage.validationMessage('Enter a valid PBA number')).toBeVisible();
     await expect(pbaManagementPage.continueButton).toBeDisabled();
+    await page.setViewportSize({ width: 320, height: 800 });
+    const viewportWidth = await page.evaluate(() => window.innerWidth);
+    const documentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(documentWidth, 'The page should reflow without horizontal scrolling at 320 CSS pixels').toBeLessThanOrEqual(
+      viewportWidth
+    );
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => document.activeElement !== document.body)).toBe(true);
+    await expect(page.locator(':focus')).toBeVisible();
     await auditAccessibilityPage(page, testInfo, {
       defaultEngines: accessibilityEngines,
       feature: 'PBA management',
@@ -44,6 +53,16 @@ test.describe('PBA management accessibility', {
     const changeLink = pbaManagementPage.checkSummaryRow('Accounts to be added')
       .getByRole('link', { name: 'Change PBA account numbers' });
     await expect(changeLink).toBeVisible();
+    await page.setViewportSize({ width: 320, height: 800 });
+    const checkPageViewportWidth = await page.evaluate(() => window.innerWidth);
+    const checkPageDocumentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(
+      checkPageDocumentWidth,
+      'The check-accounts page should reflow without horizontal scrolling at 320 CSS pixels'
+    ).toBeLessThanOrEqual(checkPageViewportWidth);
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => document.activeElement !== document.body)).toBe(true);
+    await expect(page.locator(':focus')).toBeVisible();
     await auditAccessibilityPage(page, testInfo, {
       defaultEngines: accessibilityEngines,
       feature: 'PBA management',

@@ -370,9 +370,33 @@ const registerOrganisationJourneyStates: readonly RegisterOrganisationJourneySta
   }
 ] as const satisfies readonly RegisterOrganisationJourneyState[];
 
-test.describe('register organisation accessibility @a11y', () => {
-  const accessibilityEngines: AccessibilityEngine[] = ['axe', 'screen-reader'];
+const accessibilityEngines: AccessibilityEngine[] = ['axe', 'wave-like', 'screen-reader'];
 
+const auditRegistrationState = async (
+  page: Parameters<typeof auditAccessibilityPage>[0],
+  testInfo: Parameters<typeof auditAccessibilityPage>[1],
+  pageState: string
+): Promise<void> => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  const viewportWidth = await page.evaluate(() => window.innerWidth);
+  const documentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(documentWidth, 'The page should reflow without horizontal scrolling at 320 CSS pixels').toBeLessThanOrEqual(
+    viewportWidth
+  );
+
+  await page.keyboard.press('Tab');
+  const keyboardReachedFocusableElement = await page.evaluate(() => document.activeElement !== document.body);
+  expect(keyboardReachedFocusableElement, 'Tab should move focus to a visible page control').toBe(true);
+  await expect(page.locator(':focus')).toBeVisible();
+
+  await auditAccessibilityPage(page, testInfo, {
+    defaultEngines: accessibilityEngines,
+    feature: 'Register Organisation',
+    pageState
+  });
+};
+
+test.describe('register organisation accessibility @a11y', () => {
   for (const registerOrganisationPageRoute of registerOrganisationPages) {
     test(
       `${registerOrganisationPageRoute.name} route has no automatically detectable accessibility violations`,
@@ -382,11 +406,7 @@ test.describe('register organisation accessibility @a11y', () => {
 
         await expect(page).toHaveURL(new RegExp(`/register-org-new/${registerOrganisationPageRoute.path}$`));
         await expect(page.locator(registerOrganisationPageRoute.component)).toBeVisible();
-        await auditAccessibilityPage(page, testInfo, {
-          defaultEngines: accessibilityEngines,
-          feature: 'Register Organisation',
-          pageState: `${registerOrganisationPageRoute.name} route`
-        });
+        await auditRegistrationState(page, testInfo, `${registerOrganisationPageRoute.name} route`);
       }
     );
   }
@@ -403,22 +423,52 @@ test.describe('register organisation accessibility @a11y', () => {
         if (validationState.prepare) {
           await validationState.prepare(registerOrganisationPage);
         } else {
-          await registerOrganisationPage.continueWith();
+          const continueButton = page.getByRole('button', { name: 'Continue' });
+          await continueButton.focus();
+          await page.keyboard.press('Enter');
+          await expect(page.getByRole('alert')).toBeVisible();
         }
 
         await expect(page.locator(validationState.component)).toBeVisible();
         await expect(page.getByRole('alert')).toBeVisible();
+        await expect(page.locator('#errorSummary')).toBeFocused();
         for (const expectedError of validationState.expectedErrors) {
           await expect(registerOrganisationPage.validationSummaryError(expectedError)).toBeVisible();
+          await expect(page.getByRole('alert').getByRole('link', { name: expectedError, exact: true })).toBeVisible();
         }
-        await auditAccessibilityPage(page, testInfo, {
-          defaultEngines: accessibilityEngines,
-          feature: 'Register Organisation',
-          pageState: `${validationState.name} error state`
-        });
+        await auditRegistrationState(page, testInfo, `${validationState.name} error state`);
       }
     );
   }
+
+  test('keyboard activates registration confirmation and start controls', async ({ page, registerOrganisationPage }, testInfo) => {
+    await registerOrganisationPage.openWorkflowPage('register');
+    await registerOrganisationPage.confirmedOrganisationAccountCheckbox.focus();
+    await page.keyboard.press('Space');
+    await expect(registerOrganisationPage.confirmedOrganisationAccountCheckbox).toBeChecked();
+
+    const startButton = page.getByRole('button', { name: 'Start' });
+    await startButton.focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\/register-org-new\/company-house-details$/);
+    await expect(registerOrganisationPage.organisationNameInput).toBeVisible();
+    await auditRegistrationState(page, testInfo, 'keyboard confirmation and start controls');
+  });
+
+  test('keyboard skip link moves focus to the registration form', async ({ page, registerOrganisationPage }, testInfo) => {
+    await registerOrganisationPage.openWorkflowPage('company-house-details');
+    await page.keyboard.press('Tab');
+
+    const skipLink = page.getByRole('link', { name: 'Skip to main content' });
+    await expect(skipLink).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('main')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(registerOrganisationPage.organisationNameInput).toBeFocused();
+    await page.keyboard.type('Keyboard entered organisation');
+    await expect(registerOrganisationPage.organisationNameInput).toHaveValue('Keyboard entered organisation');
+    await auditRegistrationState(page, testInfo, 'keyboard skip-link navigation');
+  });
 
   for (const interactiveState of registerOrganisationInteractiveStates) {
     test(
@@ -435,11 +485,7 @@ test.describe('register organisation accessibility @a11y', () => {
         for (const expectedSelector of interactiveState.expectedSelectors) {
           await expect(page.locator(expectedSelector)).toBeVisible();
         }
-        await auditAccessibilityPage(page, testInfo, {
-          defaultEngines: accessibilityEngines,
-          feature: 'Register Organisation',
-          pageState: `${interactiveState.name} interactive state`
-        });
+        await auditRegistrationState(page, testInfo, `${interactiveState.name} interactive state`);
       }
     );
   }
@@ -459,11 +505,7 @@ test.describe('register organisation accessibility @a11y', () => {
         for (const expectedError of journeyState.expectedErrors ?? []) {
           await expect(registerOrganisationPage.validationSummaryError(expectedError)).toBeVisible();
         }
-        await auditAccessibilityPage(page, testInfo, {
-          defaultEngines: accessibilityEngines,
-          feature: 'Register Organisation',
-          pageState: `${journeyState.name} journey state`
-        });
+        await auditRegistrationState(page, testInfo, `${journeyState.name} journey state`);
       }
     );
   }

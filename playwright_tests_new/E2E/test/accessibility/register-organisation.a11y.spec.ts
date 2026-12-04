@@ -517,6 +517,22 @@ test.describe('register organisation accessibility @a11y', () => {
     );
   }
 
+  test('correcting an invalid Companies House number lets registration continue', async ({ page, registerOrganisationPage }) => {
+    await registerOrganisationPage.openWorkflowPage('company-house-details');
+    await registerOrganisationPage.organisationNameInput.fill('Playwright A11y Organisation');
+    await registerOrganisationPage.companyHouseNumberInput.fill('ABC');
+
+    const continueButton = page.getByRole('button', { name: 'Continue', exact: true });
+    await continueButton.press('Enter');
+    await expect(registerOrganisationPage.validationSummaryError('Enter a valid Companies House number')).toBeVisible();
+
+    await registerOrganisationPage.companyHouseNumberInput.fill('12345678');
+    await continueButton.press('Enter');
+    await expect(page).toHaveURL(/\/register-org-new\/registered-address\/external$/);
+    await expect(page.locator('app-registered-address')).toBeVisible();
+    await expect(page.locator('#errorSummary')).toBeHidden();
+  });
+
   test('keyboard activates registration confirmation and start controls', async ({ page, registerOrganisationPage }, testInfo) => {
     await registerOrganisationPage.openWorkflowPage('register');
     await registerOrganisationPage.confirmedOrganisationAccountCheckbox.focus();

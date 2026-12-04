@@ -17,7 +17,7 @@ const manualChecks = [
   'Verify error recovery and review where the journey accepts corrections.',
   'Verify label and hint wording, logical grouping and appropriate autocomplete for applicable fields.',
   'Verify heading hierarchy also makes sense visually.',
-  'Check image backgrounds, interactive boundaries and focus colours where contrast cannot be calculated reliably.',
+  'Manually verify text contrast when automated evidence is unavailable. Check image backgrounds, interactive boundaries and focus colours where contrast cannot be calculated reliably.',
   'Verify landmark names describe their purpose and focus continues in the expected order.',
   'If this state has a drag action, verify keyboard and single-pointer alternatives reach the same result.',
   'Verify link purpose in context, visible disclosure of new windows and voice control.',
@@ -64,9 +64,7 @@ export function buildAtceCoverage(scanners: ScannerResult[], recordedChecks: Cri
         ? 'blocked'
         : rules.length
           ? 'failed'
-          : reviewRules.length
-            ? 'needs-manual'
-            : 'passed';
+          : 'needs-manual';
     checks.push({ criterion, name, status, rules: [...rules, ...reviewRules] });
   }
 

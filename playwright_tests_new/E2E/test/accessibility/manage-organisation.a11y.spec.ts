@@ -11,13 +11,13 @@ const auditManageOrganisationPage = async (
   await page.setViewportSize({ width: 320, height: 800 });
   const viewportWidth = await page.evaluate(() => window.innerWidth);
   const documentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
-  expect(documentWidth, 'The page should reflow without horizontal scrolling at 320 CSS pixels').toBeLessThanOrEqual(
+  expect.soft(documentWidth, 'The page should reflow without horizontal scrolling at 320 CSS pixels').toBeLessThanOrEqual(
     viewportWidth
   );
   await page.keyboard.press('Tab');
   const keyboardReachedFocusableElement = await page.evaluate(() => document.activeElement !== document.body);
-  expect(keyboardReachedFocusableElement, 'Tab should move focus to a visible page control').toBe(true);
-  await expect(page.locator(':focus')).toBeVisible();
+  expect.soft(keyboardReachedFocusableElement, 'Tab should move focus to a visible page control').toBe(true);
+  await expect.soft(page.locator(':focus')).toBeVisible();
   await auditAccessibilityPage(page, testInfo, {
     defaultEngines: accessibilityEngines,
     feature: 'Manage Organisations',

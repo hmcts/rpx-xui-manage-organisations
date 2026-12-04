@@ -37,7 +37,7 @@ const expectWaveLikeAccessibility = async (
   await page.setViewportSize({ width: 320, height: 800 });
   const viewportWidth = await page.evaluate(() => window.innerWidth);
   const documentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
-  expect(documentWidth, 'The page should reflow without horizontal scrolling at 320 CSS pixels').toBeLessThanOrEqual(
+  expect.soft(documentWidth, 'The page should reflow without horizontal scrolling at 320 CSS pixels').toBeLessThanOrEqual(
     viewportWidth
   );
   const violations = await collectWaveLikeAccessibilityViolations(page);

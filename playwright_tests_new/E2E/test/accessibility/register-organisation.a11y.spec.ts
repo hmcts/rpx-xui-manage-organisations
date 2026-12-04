@@ -517,7 +517,7 @@ test.describe('register organisation accessibility @a11y', () => {
     );
   }
 
-  test('correcting an invalid Companies House number lets registration continue', async ({ page, registerOrganisationPage }) => {
+  test('correcting an invalid Companies House number lets registration continue', { tag: ['@registration', '@validation'] }, async ({ page, registerOrganisationPage }, testInfo) => {
     await registerOrganisationPage.openWorkflowPage('company-house-details');
     await registerOrganisationPage.organisationNameInput.fill('Playwright A11y Organisation');
     await registerOrganisationPage.companyHouseNumberInput.fill('ABC');
@@ -531,6 +531,12 @@ test.describe('register organisation accessibility @a11y', () => {
     await expect(page).toHaveURL(/\/register-org-new\/registered-address\/external$/);
     await expect(page.locator('app-registered-address')).toBeVisible();
     await expect(page.locator('#errorSummary')).toBeHidden();
+    await auditAccessibilityPage(page, testInfo, {
+      defaultEngines: accessibilityEngines,
+      feature: 'Register Organisation',
+      pageState: 'corrected Companies House number registration',
+      strict: false
+    });
   });
 
   test('keyboard activates registration confirmation and start controls', async ({ page, registerOrganisationPage }, testInfo) => {

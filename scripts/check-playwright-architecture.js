@@ -72,6 +72,25 @@ const activePipelineFiles = [
 const parameterizedPipelineFile = 'Jenkinsfile_parameterized';
 const requiredPipelineBehaviorContracts = [
   {
+    fileName: 'Jenkinsfile_CNP',
+    contracts: [
+      {
+        label: 'CNP accessibility execution is report-only',
+        pattern:
+          /playwrightAccessibility\s*=\s*\{[\s\S]*?withEnv\(playwrightBrowsersEnv\(\) \+ \[\s*"A11Y_STRICT=false"[\s\S]*?yarnBuilder\.yarn\(['"]test:accessibility:playwright['"]\)/
+      },
+      {
+        label: 'CNP accessibility JUnit does not change the Jenkins build result',
+        pattern:
+          /def publishPlaywrightAccessibilityReport = \{[\s\S]*?catchError\(buildResult:\s*['"]SUCCESS['"],\s*stageResult:\s*['"]SUCCESS['"]\)\s*\{[\s\S]*?steps\.junit\(\s*allowEmptyResults:\s*false,\s*skipMarkingBuildUnstable:\s*true,\s*testResults:\s*["']\$\{playwrightAccessibilityOutputRoot\}\/\*\*\/\*junit\.xml["']\s*\)/
+      },
+      {
+        label: 'CNP accessibility stage failures are non-blocking',
+        pattern: /Playwright Accessibility failed but is non-blocking/
+      }
+    ]
+  },
+  {
     fileName: 'Jenkinsfile_nightly',
     contracts: [
       {
@@ -98,6 +117,15 @@ const requiredPipelineBehaviorContracts = [
 ];
 const forbiddenPipelineBehaviorContracts = [
   {
+    fileName: 'Jenkinsfile_CNP',
+    contracts: [
+      {
+        label: 'CNP accessibility handling mutates the overall build result',
+        pattern: /currentBuild\.result\s*=\s*['"]UNSTABLE['"]/
+      }
+    ]
+  },
+  {
     fileName: 'Jenkinsfile_nightly',
     contracts: [
       {
@@ -122,7 +150,8 @@ const requiredPipelineJunitContracts = [
       },
       {
         label: 'unified accessibility JUnit publication',
-        pattern: /publishPlaywrightJUnit\((['"]functional-output\/tests\/playwright-accessibility\/\*\*\/\*junit\.xml['"]|["']?\$\{playwrightAccessibilityOutputRoot\}\/\*\*\/\*junit\.xml["']?)\)/
+        pattern:
+          /steps\.junit\(\s*allowEmptyResults:\s*false,\s*skipMarkingBuildUnstable:\s*true,\s*testResults:\s*["']\$\{playwrightAccessibilityOutputRoot\}\/\*\*\/\*junit\.xml["']\s*\)/
       },
       {
         label: 'E2E JUnit publication',

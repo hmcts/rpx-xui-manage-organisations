@@ -17,6 +17,7 @@ type RegisterOrganisationRoute = {
 
 type RegisterOrganisationValidationState = RegisterOrganisationRoute & {
   expectedErrors: readonly string[];
+  expectedFocusTargets?: readonly string[];
   prepare?: (registerOrganisationPage: RegisterOrganisationPage) => Promise<void>;
 };
 
@@ -128,6 +129,7 @@ const registerOrganisationValidationStates: readonly RegisterOrganisationValidat
     path: 'company-house-details',
     component: 'app-company-house-details',
     expectedErrors: ['Enter a valid Companies House number'],
+    expectedFocusTargets: ['#company-house-number'],
     prepare: async (registerOrganisationPage) => {
       await registerOrganisationPage.organisationNameInput.fill('Playwright A11y Organisation');
       await registerOrganisationPage.companyHouseNumberInput.fill('ABC');
@@ -151,6 +153,7 @@ const registerOrganisationValidationStates: readonly RegisterOrganisationValidat
     path: 'document-exchange-reference-details',
     component: 'app-document-exchange-reference-details',
     expectedErrors: ['Enter valid DX number', 'Enter valid DX exchange'],
+    expectedFocusTargets: ['#dx-number', '#dx-exchange'],
     prepare: async (registerOrganisationPage) => {
       await registerOrganisationPage.dxNumberInput.fill('12345678912345');
       await registerOrganisationPage.dxExchangeInput.fill('123456789123456789123');
@@ -497,14 +500,16 @@ test.describe('register organisation accessibility @a11y', () => {
               return null;
             }
           });
+          const expectedTarget = validationState.expectedFocusTargets?.[0];
           expect.soft(targetId, 'ATCE-3: the first summary link has a same-page target').toBeTruthy();
+          expect.soft(targetId, 'ATCE-3: the first summary link targets the expected invalid field').toBe(expectedTarget?.replace(/^#/, ''));
           await page.keyboard.press('Tab');
           await expect.soft(firstErrorLink, 'ATCE-3: Tab reaches the summary link').toBeFocused({ timeout: 3000 });
           if (targetId && await firstErrorLink.evaluate((element) => element === document.activeElement)) {
             await page.keyboard.press('Enter');
             await expect.configure({ soft: true }).poll(() => page.evaluate((id) => Boolean(
               document.activeElement && document.getElementById(id)?.contains(document.activeElement)
-            ), targetId), { message: 'ATCE-3: Enter focuses the invalid field or a control in its group', timeout: 3000 }).toBe(true);
+            ), expectedTarget ? expectedTarget.replace(/^#/, '') : targetId), { message: 'ATCE-3: Enter focuses the invalid field or a control in its group', timeout: 3000 }).toBe(true);
           }
         }
         await auditRegistrationState(page, testInfo, `${validationState.name} error state`);

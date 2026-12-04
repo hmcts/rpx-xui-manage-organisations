@@ -73,6 +73,17 @@ export async function collectWaveLikeAccessibilityViolations(page: Page): Promis
       if (testId) {
         return `[${testIdAttribute}="${testId.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"]`;
       }
+      const attributes = ['href', 'target', 'name', 'type', 'role', 'aria-label'];
+      const identifyingAttribute = attributes.find((name) => element.hasAttribute(name));
+      if (identifyingAttribute) {
+        const value = element.getAttribute(identifyingAttribute) ?? '';
+        const matches = Array.from(document.querySelectorAll(element.tagName.toLowerCase())).filter(
+          (candidate) => candidate.getAttribute(identifyingAttribute) === value
+        );
+        if (matches.length === 1) {
+          return `${element.tagName.toLowerCase()}[${identifyingAttribute}="${value}"]`;
+        }
+      }
       return element.tagName.toLowerCase();
     };
     const htmlFor = (element: Element): string =>

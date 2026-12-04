@@ -52,7 +52,13 @@ test.describe('authenticated Manage Organisation accessibility @a11y', () => {
       await expect(usersPage.heading).toBeVisible();
       await expect(usersPage.inviteUserButton).toBeVisible();
       await expect(usersPage.userList).toBeVisible();
-      await expect(usersPage.userList.locator('tbody tr td:nth-child(3)').first()).toHaveText(/\S/);
+      const userRows = usersPage.userList.locator('tbody tr');
+      const rowCount = await userRows.count();
+      for (let index = 0; index < rowCount; index++) {
+        const status = userRows.nth(index).locator('td:nth-child(3)');
+        await expect(status).toBeVisible();
+        await expect(status).toContainText(/\S/);
+      }
       await auditManageOrganisationPage(signedInPage, testInfo, 'users list');
     }
   );

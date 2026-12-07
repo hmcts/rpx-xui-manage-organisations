@@ -75,6 +75,11 @@ const requiredPipelineBehaviorContracts = [
     fileName: 'Jenkinsfile_CNP',
     contracts: [
       {
+        label: 'CNP restart-safe pipeline durability',
+        pattern:
+          /\[\s*\$class\s*:\s*['"]PipelineDurabilityHintJobProperty['"],\s*durabilityHint\s*:\s*['"]MAX_SURVIVABILITY['"]\s*\]/
+      },
+      {
         label: 'CNP accessibility execution is report-only',
         pattern:
           /playwrightAccessibility\s*=\s*\{[\s\S]*?withEnv\(playwrightBrowsersEnv\(\) \+ \[\s*"A11Y_STRICT=false"[\s\S]*?yarnBuilder\.yarn\(['"]test:accessibility:playwright['"]\)/

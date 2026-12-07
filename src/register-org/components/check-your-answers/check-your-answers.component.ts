@@ -72,7 +72,10 @@ export class CheckYourAnswersComponent extends RegisterComponent implements OnIn
         next: (response) => {
           this.loggerService.info(`New Organisation Submitted: ${response?.organisationIdentifier}`);
 
-          this.router.navigate([this.registerOrgService.REGISTER_ORG_NEW_ROUTE, 'registration-submitted']);
+          this.router.navigate([this.registerOrgService.REGISTER_ORG_NEW_ROUTE, 'registration-submitted'])
+            .catch((error: unknown) => {
+              this.loggerService.error(`Failed to open the registration confirmation page: ${String(error)}`);
+            });
         },
         error: (errorResponse) => {
           const returnedError = {

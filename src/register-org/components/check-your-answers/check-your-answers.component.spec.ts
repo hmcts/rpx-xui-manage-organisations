@@ -7,7 +7,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { ExuiCommonLibModule } from '@hmcts/rpx-xui-common-lib';
 import { RegisterOrgModule } from '../../register-org.module';
 import { buildMockStoreProviders } from '../../testing/mock-store-state';
-import { throwError } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { LoggerService } from '../../../shared/services/logger.service';
 import { RegistrationData } from '../../models/registration-data.model';
 import { RegisterOrgService } from '../../services';
@@ -20,10 +20,11 @@ import { mockEnvironmentConfig } from '../../../shared/services/environment.serv
 describe('CheckYourAnswersComponent', () => {
   let component: CheckYourAnswersComponent;
   let fixture: ComponentFixture<CheckYourAnswersComponent>;
-  let router: Router;
+  let navigate: jasmine.Spy<Router['navigate']>;
   let registerOrgService: RegisterOrgService;
   const mockLoggerService = {
-    info: jasmine.createSpy('info')
+    info: jasmine.createSpy('info'),
+    error: jasmine.createSpy('error')
   };
 
   const registrationData: RegistrationData = {
@@ -75,9 +76,8 @@ describe('CheckYourAnswersComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(CheckYourAnswersComponent);
     component = fixture.componentInstance;
-    router = TestBed.inject(Router);
     registerOrgService = TestBed.inject(RegisterOrgService);
-    spyOn(router, 'navigate');
+    navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
     spyOn(registerOrgService, 'getRegistrationData').and.returnValue(registrationData);
     fixture.detectChanges();
   });
@@ -103,16 +103,30 @@ describe('CheckYourAnswersComponent', () => {
     expect(component.validationErrors).toEqual([{ id: 'confirm-terms-and-conditions', message: 'Sorry, there is a problem with the service. Try again later' }]);
   });
 
+  it('should log a navigation error after a successful registration', async () => {
+    const error = new Error('Navigation failed');
+    navigate.and.rejectWith(error);
+    spyOn(registerOrgService, 'postRegistration').and.returnValue(of({ organisationIdentifier: 'ORG123' }));
+    component.cyaFormGroup.get('confirmTermsAndConditions').setValue(true);
+
+    component.onSubmitData();
+    await fixture.whenStable();
+
+    expect(navigate).toHaveBeenCalledWith(['register-org-new', 'registration-submitted']);
+    expect(mockLoggerService.error).toHaveBeenCalledWith(`Failed to open the registration confirmation page: ${error}`);
+    expect(component.validationErrors).toEqual([]);
+  });
+
   it('should back link navigate to the individual registered with the regulator details page', () => {
     component.registrationData.hasIndividualRegisteredWithRegulator = true;
     component.onBack();
-    expect(router.navigate).toHaveBeenCalledWith(['register-org-new', 'individual-registered-with-regulator-details', true]);
+    expect(navigate).toHaveBeenCalledWith(['register-org-new', 'individual-registered-with-regulator-details', true]);
   });
 
   it('should back link navigate to the individual registered with the regulator page', () => {
     component.registrationData.hasIndividualRegisteredWithRegulator = false;
     component.onBack();
-    expect(router.navigate).toHaveBeenCalledWith(['register-org-new', 'individual-registered-with-regulator']);
+    expect(navigate).toHaveBeenCalledWith(['register-org-new', 'individual-registered-with-regulator']);
   });
 
   it('should invoke the cancel registration journey when clicked on cancel link', () => {

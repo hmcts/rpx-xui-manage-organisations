@@ -289,6 +289,66 @@
     region.setAttribute('role', 'region');
     region.setAttribute('aria-label', 'Scrollable report table');
   });
+
+  let activeTestModal;
+  let activeTestTrigger;
+  const closeTestModal = () => {
+    if (!activeTestModal) return;
+    const modal = activeTestModal;
+    modal.style.display = 'none';
+    modal.classList.remove('show');
+    modal.setAttribute('aria-hidden', 'true');
+    modal.removeAttribute('aria-modal');
+    modal.dispatchEvent(new Event('hidden.bs.modal'));
+    document.querySelector('.modal-backdrop')?.remove();
+    document.body.classList.remove('modal-open', 'hide-scroll');
+    activeTestModal = undefined;
+    activeTestTrigger?.focus();
+    activeTestTrigger = undefined;
+  };
+  document.addEventListener('click', (event) => {
+    const dismiss = event.target.closest('[data-bs-dismiss="modal"]');
+    if (dismiss && activeTestModal) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      closeTestModal();
+      return;
+    }
+    const trigger = event.target.closest('#test-list-table .test-row-result[data-bs-target]');
+    if (trigger) {
+      const modal = document.querySelector(trigger.dataset.bsTarget);
+      if (!modal) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      activeTestTrigger = trigger.querySelector('.test-detail-link') || trigger;
+      activeTestModal = modal;
+      modal.style.display = 'block';
+      modal.classList.add('show');
+      modal.setAttribute('role', 'dialog');
+      modal.setAttribute('aria-modal', 'true');
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('modal-open', 'hide-scroll');
+      const backdrop = document.createElement('div');
+      backdrop.className = 'modal-backdrop fade show';
+      backdrop.addEventListener('click', closeTestModal);
+      document.body.append(backdrop);
+      modal.dispatchEvent(new Event('show.bs.modal'));
+      modal.querySelector('.test-detail-navigation button, button')?.focus();
+      modal.dispatchEvent(new Event('shown.bs.modal'));
+      return;
+    }
+    if (event.target === activeTestModal) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      closeTestModal();
+    }
+  }, true);
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && activeTestModal) {
+      event.preventDefault();
+      closeTestModal();
+    }
+  }, true);
 })();
 
 // Use the existing DataTables instance so filters compose with search, sorting and pagination.
@@ -355,11 +415,11 @@ if (window.jQuery)
               'hidden.bs.modal',
               () => {
                 moving = false;
-                bootstrap.Modal.getOrCreateInstance(document.getElementById(target.dataset.bsTarget.slice(1))).show();
+                target.querySelector('.test-detail-link')?.click();
               },
               { once: true }
             );
-            bootstrap.Modal.getOrCreateInstance(modal).hide();
+            modal.querySelector('[data-bs-dismiss="modal"]')?.click();
           })
         );
         navigation.append(back, position, previous, next);
@@ -487,7 +547,7 @@ if (window.jQuery)
           const openDetails = (tab) => {
             row.cells[1].querySelector('button').click();
             tab?.click();
-            bootstrap.Modal.getOrCreateInstance(modal).show();
+            modal.querySelector('.test-detail-link')?.click();
           };
           link.addEventListener('click', () => openDetails());
           const context = document.createElement('span');

@@ -17,7 +17,7 @@ properties([
     ])
 ])
 
-@Library("Infrastructure@2.13.6")
+@Library("Infrastructure@2.16.0")
 
 def type      = "nodejs"
 def product   = "xui"
@@ -115,6 +115,34 @@ def stagePlaywrightArtifacts = { String stageDir, String sourceDir ->
               fi
             fi
         '''
+    }
+}
+
+// CI failure intelligence reads build-summary.json (schema xui-ci-build-summary/v1) at the artifact root to learn which
+// suite reports this build was expected to produce, including suites that never ran. Non-blocking; no secrets in it.
+// scripts/write-build-summary.cjs allow-lists and validates every field and always exits 0.
+def writeBuildSummary = { String lane, String stageName, List suites ->
+    try {
+        def stages = [[name: stageName, result: currentBuild.currentResult ?: 'SUCCESS']]
+        withEnv([
+            "BUILD_SUMMARY_LANE=${lane}",
+            "BUILD_SUMMARY_SUITES=${groovy.json.JsonOutput.toJson(suites)}",
+            "BUILD_SUMMARY_STAGES=${groovy.json.JsonOutput.toJson(stages)}"
+        ]) {
+            steps.sh 'node scripts/write-build-summary.cjs'
+        }
+        steps.archiveArtifacts(allowEmptyArchive: false, artifacts: 'build-summary.json')
+    } catch (Exception e) {
+        if (e instanceof org.jenkinsci.plugins.workflow.steps.FlowInterruptedException) {
+            throw e
+        }
+        echo "[build-summary] Non-blocking: could not write build-summary.json: ${e.getClass().getName()}: ${e.getMessage()}"
+    }
+}
+
+def expectedBuildSummarySuites = { String prefix, List<String> suiteNames ->
+    return suiteNames.collect { String name ->
+        [suite: "${prefix}-${name}", evidence: "functional-output/tests/playwright-${name}/odhin-report/ci-evidence/playwright.json"]
     }
 }
 
@@ -269,8 +297,8 @@ static LinkedHashMap<String, Object> secret(String secretName, String envVar) {
 withNightlyPipeline(type, product, component) {
     enableSlackNotifications(channel)
     loadVaultSecrets(secrets)
-    enableFortifyScan('rpx-aat')
-    //enableFullFunctionalTest(120)
+    enableFortifyScan('rpx-aat', true)
+    enableFullFunctionalTest(120)
     // enableSecurityScan()
     // Mutation testing is disabled until this repo restores a test:mutation script and report path.
 
@@ -343,7 +371,7 @@ withNightlyPipeline(type, product, component) {
     ])
   }
 
-    afterSuccess('fortify-scan') {
+    afterSuccess('fullFunctionalTest') {
         stage('Nightly Functional Tests (Parallel)') {
             try {
                 parallel(
@@ -446,6 +474,7 @@ withNightlyPipeline(type, product, component) {
                 )
             } finally {
                 publishManageOrgEvidenceDashboard('Nightly Manage Org Playwright Evidence')
+                writeBuildSummary('nightly', 'Nightly functional tests', expectedBuildSummarySuites('nightly', ['api', 'integration', 'e2e']))
             }
         }
     }

@@ -2,10 +2,6 @@
 
 properties([
     [
-        $class       : 'PipelineDurabilityHintJobProperty',
-        durabilityHint: 'MAX_SURVIVABILITY'
-    ],
-    [
         $class       : 'GithubProjectProperty',
         displayName  : 'Expert UI Manage Organisations',
         projectUrlStr: 'https://github.com/hmcts/rpx-xui-manage-organisations'

@@ -39,18 +39,6 @@ test.describe('Manage Org Playwright architecture guard', { tag: '@svc-internal'
     }
   });
 
-  test('rejects CNP pipelines without restart-safe durability', () => {
-    expectGuardFailure((rootDir) => {
-      const pipelinePath = path.join(rootDir, 'Jenkinsfile_CNP');
-      fs.writeFileSync(
-        pipelinePath,
-        fs
-          .readFileSync(pipelinePath, 'utf8')
-          .replace('[$class: \'PipelineDurabilityHintJobProperty\', durabilityHint: \'MAX_SURVIVABILITY\'],\n', '')
-      );
-    }, /Jenkinsfile_CNP: missing required Playwright pipeline behavior contract CNP restart-safe pipeline durability/);
-  });
-
   test('rejects retired framework directories', () => {
     expectGuardFailure((rootDir) => {
       fs.mkdirSync(path.join(rootDir, 'test_codecept'), { recursive: true });

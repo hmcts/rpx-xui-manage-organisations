@@ -66,7 +66,6 @@ export const createArchitectureGuardFixture = (): string => {
   fs.writeFileSync(
     path.join(rootDir, 'Jenkinsfile_CNP'),
     [
-      '[$class: \'PipelineDurabilityHintJobProperty\', durabilityHint: \'MAX_SURVIVABILITY\'],',
       'publishPlaywrightJUnit(\'functional-output/tests/playwright-api/**/*junit.xml\')',
       'publishPlaywrightJUnit(\'functional-output/tests/playwright-integration/**/*junit.xml\')',
       'def publishPlaywrightAccessibilityReport = {',

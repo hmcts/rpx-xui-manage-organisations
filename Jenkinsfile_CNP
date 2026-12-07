@@ -53,7 +53,7 @@ properties([
     ])
 ])
 
-@Library("Infrastructure@2.8.0")
+@Library("Infrastructure@2.16.0")
 
 //To enable PACT testing on pipeline uncomment the next line
 import uk.gov.hmcts.contino.AppPipelineDsl
@@ -463,6 +463,7 @@ withPipeline(type, product, component) {
     enableSlackNotifications(channel)
     loadVaultSecrets(secrets)
     enableAksStagingDeployment()
+    enableParallelTestTrack()
     syncBranchesWithMaster(branchesToSync)
 
    enablePactAs([

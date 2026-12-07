@@ -438,6 +438,12 @@ The important CI contract is:
 - Jenkins worker pressure is fixed at `FUNCTIONAL_TESTS_WORKERS=6`.
 - Local runs compute worker count from the developer machine unless `FUNCTIONAL_TESTS_WORKERS` is set.
 
+## CI analytics evidence
+
+`playwright_tests_new/common/analytics/` publishes the `phase` annotation, `service-failure` attachments,
+`ci-evidence/test-ledger.ndjson` (every test attempt, passes included) and `build-summary.json` for the CI failure analytics
+harness. It is additive and fail-open; see [playwright_tests_new/common/analytics/README.md](playwright_tests_new/common/analytics/README.md).
+
 ## Playwright Tag Policy
 
 Every migrated Playwright journey should have one execution-pack tag and one domain tag.

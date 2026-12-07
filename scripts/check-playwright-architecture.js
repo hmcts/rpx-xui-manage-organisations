@@ -86,7 +86,8 @@ const requiredPipelineBehaviorContracts = [
       },
       {
         label: 'CNP accessibility stage failures are non-blocking',
-        pattern: /Playwright Accessibility failed but is non-blocking/
+        pattern:
+          /catchError\(buildResult:\s*['"]SUCCESS['"],\s*stageResult:\s*['"]SUCCESS['"],\s*catchInterruptions:\s*false\)\s*\{[\s\S]*?yarnBuilder\.yarn\(['"]test:accessibility:playwright['"]\)[\s\S]*?Playwright Accessibility failed but is non-blocking/
       }
     ]
   },

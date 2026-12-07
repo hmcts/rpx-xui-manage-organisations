@@ -132,17 +132,15 @@ test.describe('Playwright global exclusion policy', { tag: '@svc-internal' }, ()
   });
 
   const integrationAccessibilityTitles = [
-    'unassigned case-sharing list, share, confirm and complete states have no automatically detectable accessibility violations',
-    'assigned case-sharing list, share, confirm and complete states have no automatically detectable accessibility violations',
     'invalid PBA feedback and add/remove check remain accessible',
     'required-permission validation has accessible feedback',
     'suspend confirmation exposes accessible actions and an axe report'
   ];
 
   for (const { name, includeTags, includeA11y, expectedTitles } of [
-    { name: 'default integration discovery includes both case-sharing accessibility tests', includeTags: '', includeA11y: '', expectedTitles: integrationAccessibilityTitles.slice(0, 2) },
-    { name: 'case-sharing tag discovery includes both accessibility tests', includeTags: '@integration-case-sharing', includeA11y: '', expectedTitles: integrationAccessibilityTitles.slice(0, 2) },
-    { name: 'explicit integration accessibility opt-in discovers all five tests', includeTags: '', includeA11y: 'true', expectedTitles: integrationAccessibilityTitles }
+    { name: 'default integration discovery excludes accessibility tests', includeTags: '', includeA11y: '', expectedTitles: [] },
+    { name: 'case-sharing tag discovery excludes accessibility tests', includeTags: '@integration-case-sharing', includeA11y: '', expectedTitles: [] },
+    { name: 'explicit integration accessibility opt-in discovers the three opt-in tests', includeTags: '', includeA11y: 'true', expectedTitles: integrationAccessibilityTitles }
   ]) {
     test(name, () => {
       const listing = execFileSync(process.execPath, [

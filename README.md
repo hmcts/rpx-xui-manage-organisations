@@ -179,7 +179,7 @@ Playwright is split by test intent:
 | Lane           | Config                                     | Scope                                                              | Default target                                        |
 | -------------- | ------------------------------------------ | ------------------------------------------------------------------ | ----------------------------------------------------- |
 | API functional | `playwright.config.ts`, project `node-api` | API contracts, guard rails, internal support tests                 | `TEST_URL` or `http://localhost:3000/` in base config |
-| Integration    | `playwright.integration.config.ts`         | Mock-backed browser tests and case-sharing accessibility | `TEST_URL` or AAT                                     |
+| Integration    | `playwright.integration.config.ts`         | Mock-backed functional browser tests | `TEST_URL` or AAT                                     |
 | E2E            | `playwright.e2e.config.ts`                 | Deployed Chromium journeys under `playwright_tests_new/E2E`        | `TEST_URL` or AAT                                     |
 | Cross-browser  | `playwright-nightly.config.ts`             | Firefox/WebKit deployed journeys                                   | `TEST_URL` or AAT                                     |
 | Smoke          | `playwright.config.ts`, project `smoke`    | Unauthenticated login and protected-route checks                   | `TEST_URL` or local                                   |
@@ -416,7 +416,7 @@ The important CI contract is:
 - Functional lanes use the shared `PLAYWRIGHT_BROWSERS_PATH`.
 - Functional lanes set `PLAYWRIGHT_SKIP_INSTALL=true`, so they do not reinstall Chromium.
 - API, integration, E2E, and nightly cross-browser lanes publish Odhin, JUnit, HTML, and stable failure artifacts. CI system-load publishing is deliberately disabled in Manage Organisations because the extra monitor added pipeline noise without improving the release gate.
-- The dedicated E2E accessibility lane publishes HTML/JUnit evidence without failing the functional pipeline. API, integration, and E2E remain blocking gates. Integration case-sharing axe findings fail their tests. PBA/user-admin integration audits remain opt-in; their existing helper reports findings unless `A11Y_STRICT=true`.
+- The dedicated E2E accessibility lane publishes HTML/JUnit evidence without failing the functional pipeline. API, integration, and E2E remain blocking gates. PBA/user-admin integration audits remain opt-in; their existing helper reports findings unless `A11Y_STRICT=true`.
 - Jenkins worker pressure is fixed at `FUNCTIONAL_TESTS_WORKERS=6`.
 - Local runs compute worker count from the developer machine unless `FUNCTIONAL_TESTS_WORKERS` is set.
 
@@ -433,7 +433,7 @@ Every migrated Playwright journey should have one execution-pack tag and one dom
 - Execution-pack tags:
   - `@e2e` for end-to-end journeys.
   - `@e2e-smoke` for unauthenticated login and protected-route redirect smoke checks.
-  - `@a11y` for accessibility scans. Normal integration runs include both mocked case-sharing accessibility scenarios by default. The three PBA/user-admin integration scenarios and normal E2E accessibility files remain opt-in with `PLAYWRIGHT_INCLUDE_A11Y=true`.
+  - `@a11y` for accessibility scans. Case-sharing accessibility runs in the dedicated accessibility pack. The three PBA/user-admin integration scenarios and normal E2E accessibility files remain opt-in with `PLAYWRIGHT_INCLUDE_A11Y=true`.
 - Domain tags:
   - `@registration` for register organisation and register other organisation journeys.
   - `@organisation` for organisation details and organisation profile journeys.
@@ -443,7 +443,7 @@ Every migrated Playwright journey should have one execution-pack tag and one dom
   - `@api` for Playwright API-functional coverage.
   - `@integration` for Playwright mock-backed integration coverage.
 
-Jenkins CNP, nightly, and parameterized E2E stages set `PLAYWRIGHT_TAGS=@e2e` and exclude `@a11y`. Deployed E2E accessibility stays in `yarn test:a11y:playwright`. Mocked case-sharing accessibility runs in `yarn test:playwright:integration`; API and integration lanes use their dedicated Playwright projects, so E2E tag filtering does not remove them.
+Jenkins CNP, nightly, and parameterized E2E stages set `PLAYWRIGHT_TAGS=@e2e` and exclude `@a11y`. Deployed E2E accessibility stays in `yarn test:a11y:playwright`. API and integration lanes use their dedicated Playwright projects, so E2E tag filtering does not remove them.
 
 ## Legacy Codecept Retirement
 
@@ -451,7 +451,7 @@ Playwright API, integration, accessibility, and E2E lanes are now the Manage Org
 
 - Retired package aliases have been removed. That includes `test:api`, `test:codeceptE2E`, `test:a11yInTest`, `test:xuiIntegration`, `test:backendMock`, `test:ngIntegrationMockEnv`, `patch:static`, `testx`, and the placeholder mutation scripts.
 - `test:functional` and `test:fullfunctional` remain as no-op CNP compatibility hooks because the shared Jenkins library still invokes those script names during deploy functional-test stages. The real functional coverage is the Playwright API, integration, accessibility, E2E, and smoke lanes declared in the Jenkinsfiles.
-- `yarn test:a11y:playwright` runs the deployed E2E route scans. The ordinary integration lane includes two mocked case-sharing accessibility journeys (eight audited states). The existing two user-admin scenarios and one PBA scenario remain opt-in. Include all five integration audits with `PLAYWRIGHT_INCLUDE_A11Y=true INTEGRATION_PW_INCLUDE_TAGS=@a11y TEST_URL=http://localhost:3000/ yarn test:playwright:integration`.
+- `yarn test:a11y:playwright` runs the deployed E2E route scans. The accessibility pack also runs the mocked case-sharing journeys. The existing two user-admin scenarios and one PBA scenario remain opt-in. Include those three integration audits with `PLAYWRIGHT_INCLUDE_A11Y=true INTEGRATION_PW_INCLUDE_TAGS=@a11y TEST_URL=http://localhost:3000/ yarn test:playwright:integration`.
 - Retired legacy assets have been deleted from the active tree: `test_codecept/**`, old `playwright_tests/**`, legacy pa11y accessibility tests, old API-functional tests, and old local mock assets. Historical evidence is available from git history and the migration Jira trail.
 - `test/java/**` remains because Fortify still owns that Java wrapper; it is not part of the retired functional framework estate.
 - `yarn lint:playwright:architecture` fails if package scripts, Jenkinsfiles, dependencies, legacy folders, old report publishers, or old Playwright paths are reintroduced.

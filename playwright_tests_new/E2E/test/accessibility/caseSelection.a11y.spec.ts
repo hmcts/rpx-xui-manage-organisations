@@ -1,10 +1,10 @@
 import { AxeUtils } from '@hmcts/playwright-common';
-import { expect, test } from '../../fixtures';
-import { tabToCaseSelection } from '../../helpers/caseSharingKeyboard';
+import { expect, test } from '../../../integration/fixtures';
+import { tabToCaseSelection } from '../../../integration/helpers/caseSharingKeyboard';
 import {
   setupAssignedCaseShareRoutes,
   setupUnassignedCaseShareRoutes
-} from '../../helpers';
+} from '../../../integration/helpers';
 import {
   assignedAsylumCase,
   assignedImmigrationCase,
@@ -15,14 +15,14 @@ import {
   petSolicitorOne,
   petSolicitorTwo,
   unassignedCaseIds
-} from '../../mocks/caseSharing.mock';
-import { AssignedCasesPage } from '../../page-objects/assigned-cases.po';
-import { CaseShareCompletePage } from '../../page-objects/case-share-complete.po';
-import { CaseShareConfirmPage } from '../../page-objects/case-share-confirm.po';
-import { CaseSharingPage } from '../../page-objects/case-sharing.po';
-import { UnassignedCasesPage } from '../../page-objects/unassigned-cases.po';
+} from '../../../integration/mocks/caseSharing.mock';
+import { AssignedCasesPage } from '../../../integration/page-objects/assigned-cases.po';
+import { CaseShareCompletePage } from '../../../integration/page-objects/case-share-complete.po';
+import { CaseShareConfirmPage } from '../../../integration/page-objects/case-share-confirm.po';
+import { CaseSharingPage } from '../../../integration/page-objects/case-sharing.po';
+import { UnassignedCasesPage } from '../../../integration/page-objects/unassigned-cases.po';
 
-test.describe('case sharing accessibility', { tag: ['@integration', '@integration-case-sharing', '@a11y'] }, () => {
+test.describe('case sharing accessibility', { tag: ['@e2e', '@integration-case-sharing', '@a11y'] }, () => {
   test('unassigned case-sharing list, share, confirm and complete states have no automatically detectable accessibility violations', async ({
     manageOrgIntegrationPage: page, browserName
   }, testInfo) => {

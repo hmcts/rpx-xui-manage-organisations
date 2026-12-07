@@ -1,5 +1,6 @@
 import { AxeUtils } from '@hmcts/playwright-common';
 import { expect, test } from '../../fixtures';
+import { tabToCaseSelection } from '../../helpers/caseSharingKeyboard';
 import {
   setupAssignedCaseShareRoutes,
   setupUnassignedCaseShareRoutes
@@ -23,7 +24,7 @@ import { UnassignedCasesPage } from '../../page-objects/unassigned-cases.po';
 
 test.describe('case sharing accessibility', { tag: ['@integration', '@integration-case-sharing', '@a11y'] }, () => {
   test('unassigned case-sharing list, share, confirm and complete states have no automatically detectable accessibility violations', async ({
-    manageOrgIntegrationPage: page
+    manageOrgIntegrationPage: page, browserName
   }, testInfo) => {
     const routeState = await setupUnassignedCaseShareRoutes(page);
     const unassignedCasesPage = new UnassignedCasesPage(page);
@@ -33,6 +34,8 @@ test.describe('case sharing accessibility', { tag: ['@integration', '@integratio
     const recipientName = buildRecipientName(petSolicitorTwo);
     const recipientOptionName = buildRecipientOptionName(petSolicitorTwo);
     const axeUtils = new AxeUtils(page);
+    // WebKit's Option+Tab traverses all controls with Safari's default keyboard preference.
+    const tabKey = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
 
     await test.step('Audit unassigned cases list', async () => {
       await unassignedCasesPage.gotoUnassignedCases();
@@ -56,7 +59,9 @@ test.describe('case sharing accessibility', { tag: ['@integration', '@integratio
     await test.step('Audit unassigned share page', async () => {
       const selectAllCheckbox = page.locator('#select-all');
 
-      await selectAllCheckbox.press('Space');
+      await tabToCaseSelection(page, selectAllCheckbox, tabKey);
+      await expect(selectAllCheckbox).toBeFocused();
+      await page.keyboard.press('Space');
       await expect(selectAllCheckbox).toBeFocused();
       await expect(selectAllCheckbox).toBeChecked();
       for (const caseId of unassignedCaseIds) {
@@ -64,7 +69,7 @@ test.describe('case sharing accessibility', { tag: ['@integration', '@integratio
       }
       await expect(unassignedCasesPage.shareCaseButton).toBeEnabled();
 
-      await selectAllCheckbox.press('Space');
+      await page.keyboard.press('Space');
       await expect(selectAllCheckbox).toBeFocused();
       await expect(selectAllCheckbox).not.toBeChecked();
       for (const caseId of unassignedCaseIds) {
@@ -74,7 +79,9 @@ test.describe('case sharing accessibility', { tag: ['@integration', '@integratio
 
       const firstCaseCheckbox = unassignedCasesPage.caseCheckbox(unassignedCaseIds[0]);
 
-      await firstCaseCheckbox.press('Space');
+      await tabToCaseSelection(page, firstCaseCheckbox, tabKey);
+      await expect(firstCaseCheckbox).toBeFocused();
+      await page.keyboard.press('Space');
       await expect(firstCaseCheckbox).toBeFocused();
       await expect(firstCaseCheckbox).toBeChecked();
       await unassignedCasesPage.selectCase(unassignedCaseIds[1]);
@@ -114,6 +121,8 @@ test.describe('case sharing accessibility', { tag: ['@integration', '@integratio
       await confirmPage.confirm();
 
       await expect.poll(() => routeState.submittedAssignments.length).toBe(1);
+      expect(routeState.submittedAssignments[0].sharedCases.map((sharedCase) => sharedCase.pendingShares))
+        .toEqual(unassignedCaseIds.map(() => [petSolicitorTwo]));
       expect(routeState.caseAssignmentRequests).toEqual([
         {
           method: 'POST',

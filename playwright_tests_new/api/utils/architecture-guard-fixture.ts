@@ -68,7 +68,20 @@ export const createArchitectureGuardFixture = (): string => {
     [
       'publishPlaywrightJUnit(\'functional-output/tests/playwright-api/**/*junit.xml\')',
       'publishPlaywrightJUnit(\'functional-output/tests/playwright-integration/**/*junit.xml\')',
-      'publishPlaywrightJUnit(\'functional-output/tests/playwright-accessibility/**/*junit.xml\')',
+      'def publishPlaywrightAccessibilityReport = {',
+      '  catchError(buildResult: \'SUCCESS\', stageResult: \'SUCCESS\') {',
+      '    steps.junit(allowEmptyResults: false, skipMarkingBuildUnstable: true, testResults: "${playwrightAccessibilityOutputRoot}/**/*junit.xml")',
+      '  }',
+      '}',
+      'playwrightAccessibility = {',
+      '  withEnv(playwrightBrowsersEnv() + ["A11Y_STRICT=false"]) {',
+      '    yarnBuilder.yarn(\'test:accessibility:playwright\')',
+      '  }',
+      '  catchError(buildResult: \'SUCCESS\', stageResult: \'SUCCESS\', catchInterruptions: false) {',
+      '    yarnBuilder.yarn(\'test:accessibility:playwright\')',
+      '    echo "Playwright Accessibility failed but is non-blocking"',
+      '  }',
+      '}',
       'publishPlaywrightJUnit(\'functional-output/tests/playwright-e2e/**/*junit.xml\')',
       'publishPlaywrightJUnit(\'functional-output/tests/playwright-smoke/**/*junit.xml\')'
     ].join('\n')

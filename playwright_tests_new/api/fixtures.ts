@@ -1,7 +1,9 @@
 import { promises as fs } from 'node:fs';
 
 import { ApiClient as PlaywrightApiClient, type ApiLogEntry, createLogger } from '@hmcts/playwright-common';
-import { request, test as base } from '@playwright/test';
+import { request, test as base, type TestInfo } from '@playwright/test';
+import { withPhase } from '../common/analytics/phase';
+import { attachServiceFailure, flushPendingServiceFailures } from '../common/analytics/serviceFailure';
 import {
   ensureApiStorageState,
   type ManageOrgUserRole,
@@ -37,6 +39,23 @@ const jsonSensitiveValuePattern =
   /("(?:displayName|email|firstName|forename|fullName|lastName|organisationIdentifier|orgId|password|session|sessionTimeout|surname|token|userId|userIdentifier|userName)"\s*:\s*)"[^"]*"/gi;
 const authHeaderPattern = /\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]+/gi;
 
+/** Names the failing service for HTTP 4xx/5xx, timeouts and connection errors seen by the API fixtures (contract section 3). */
+async function attachApiServiceFailures(testInfo: TestInfo, entries: ApiLogEntry[]): Promise<void> {
+  for (const entry of entries) {
+    const status = typeof entry.status === 'number' ? entry.status : 0;
+    if (status > 0 && status < 400) {
+      continue;
+    }
+    await attachServiceFailure(testInfo, {
+      url: entry.url,
+      method: entry.method,
+      status,
+      durationMs: entry.durationMs,
+      correlationId: entry.correlationId
+    });
+  }
+}
+
 export const test = base.extend<ApiFixtures>({
   logger: async ({ browserName: _browserName }, use, workerInfo) => {
     void _browserName;
@@ -50,7 +69,11 @@ export const test = base.extend<ApiFixtures>({
   apiLogs: async ({ browserName: _browserName }, use, testInfo) => {
     void _browserName;
     const entries: ApiLogEntry[] = [];
+    await flushPendingServiceFailures(testInfo);
     await use(entries);
+    if (['failed', 'timedOut', 'interrupted'].includes(testInfo.status ?? '')) {
+      await attachApiServiceFailures(testInfo, entries);
+    }
 
     if (entries.length && (testInfo.status === 'failed' || testInfo.status === 'timedOut')) {
       const pretty = entries.map((entry) => JSON.stringify(entry, null, 2)).join('\n\n---\n\n');
@@ -75,8 +98,10 @@ export const test = base.extend<ApiFixtures>({
     }
   },
   apiClient: async ({ apiLogs, logger }, use, testInfo) => {
-    const storageState = await ensureApiStorageState(testInfo.workerIndex);
-    const client = await createNodeApiClient('authenticated', storageState, logger, apiLogs);
+    const client = await withPhase(testInfo, 'auth', async () => {
+      const storageState = await ensureApiStorageState(testInfo.workerIndex);
+      return createNodeApiClient('authenticated', storageState, logger, apiLogs);
+    });
     try {
       await use(client);
     } finally {
@@ -86,8 +111,10 @@ export const test = base.extend<ApiFixtures>({
   apiClientFor: async ({ apiLogs, logger }, use, testInfo) => {
     const clients: PlaywrightApiClient[] = [];
     const factory = async (role: ManageOrgUserRole): Promise<PlaywrightApiClient> => {
-      const storageState = await ensureApiStorageState(testInfo.workerIndex, role);
-      const client = await createNodeApiClient(role, storageState, logger, apiLogs);
+      const client = await withPhase(testInfo, 'auth', async () => {
+        const storageState = await ensureApiStorageState(testInfo.workerIndex, role);
+        return createNodeApiClient(role, storageState, logger, apiLogs);
+      });
       clients.push(client);
       return client;
     };

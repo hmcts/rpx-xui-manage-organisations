@@ -3,6 +3,8 @@ import type { BrowserContext, Locator, Page } from '@playwright/test';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { PageFixtures, pageFixtures } from './page-objects/pages/page.fixtures';
+import { setPhase } from '../common/analytics/phase';
+import { flushPendingServiceFailures, listenForBrowserServiceFailures } from '../common/analytics/serviceFailure';
 import { publishSessionState, resolveSessionStatePath } from '../common/sessionState';
 
 type ManageOrgUserRole = 'base' | 'roo';
@@ -19,6 +21,7 @@ type SignedInUser = {
 };
 
 type AuthFixtures = {
+  analyticsServiceFailures: void;
   signedInPage: Page;
   signedInUser: SignedInUser;
 };
@@ -120,7 +123,21 @@ export const test = base.extend<PageFixtures & AuthFixtures, AuthWorkerFixtures>
     const { email, role } = resolveTestUser(manageOrgUserRole);
     await use({ email, role });
   },
-  signedInPage: async ({ page, idamPage, manageOrgStorageStatePath, manageOrgUserRole }, use) => {
+  // Records browser responses with status >= 400 (or slow ones) and attaches them as `service-failure` evidence when the
+  // test did not pass. Fail-open; it never changes a test outcome.
+  analyticsServiceFailures: [
+    async ({ page }, use, testInfo) => {
+      const listener = listenForBrowserServiceFailures(page);
+      await flushPendingServiceFailures(testInfo);
+      await use();
+      if (['failed', 'timedOut', 'interrupted'].includes(testInfo.status ?? '')) {
+        await listener.flush(testInfo);
+      }
+    },
+    { auto: true }
+  ],
+  signedInPage: async ({ page, idamPage, manageOrgStorageStatePath, manageOrgUserRole }, use, testInfo) => {
+    setPhase(testInfo, 'auth');
     const testUser = resolveTestUser(manageOrgUserRole);
     const organisationLink = page.getByRole('link', { name: 'Organisation', exact: true });
     await applyStoredAuthState(page, manageOrgStorageStatePath);
@@ -133,6 +150,7 @@ export const test = base.extend<PageFixtures & AuthFixtures, AuthWorkerFixtures>
       await publishSessionState(page.context(), manageOrgStorageStatePath);
     }
     await organisationLink.waitFor({ state: 'visible' });
+    setPhase(testInfo, 'test');
     await use(page);
   }
 });

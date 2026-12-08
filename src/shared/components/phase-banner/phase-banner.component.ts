@@ -7,5 +7,7 @@ import { Component, Input } from '@angular/core';
   standalone: false
 })
 export class PhaseBannerComponent {
+  // Note: This component is not currently being used
+  // It is being hardcoded into the header component
   @Input() public type: string;
 }

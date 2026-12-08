@@ -94,7 +94,7 @@ test.describe('test ledger', () => {
       BoundedNdjsonWriter as unknown as new (f: string, m: number) => { write(r: object): boolean; close(): void }
     )(file, 120);
     for (let index = 0; index < 20; index += 1) {
-      writer.write({ v: 1, index, pad: 'xxxxxxxxxx' });
+      writer.write({ v: 1, index, pad: 'éééééééééé' });
     }
     writer.close();
     const lines = fs
@@ -103,7 +103,7 @@ test.describe('test ledger', () => {
       .split('\n')
       .map((line) => JSON.parse(line));
     expect(lines[lines.length - 1]).toMatchObject({ truncated: true });
-    expect(fs.statSync(file).size).toBeLessThan(300);
+    expect(fs.statSync(file).size).toBeLessThanOrEqual(120);
   });
 
   test('reporter writes one line per attempt and never throws on bad input', () => {

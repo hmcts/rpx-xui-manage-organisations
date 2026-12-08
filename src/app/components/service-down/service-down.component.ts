@@ -34,7 +34,7 @@ export class ServiceDownComponent implements OnInit, OnDestroy {
   }
 
   public showErrorLinkWithNewTab(newTab?: boolean): string {
-    return newTab !== null && newTab === true? '_blank' : '_self';
+    return newTab !== null && newTab === true ? '_blank' : '_self';
   }
 
   public trackByServiceDownError(index: number, error: { bodyText: string; urlText?: string }): string | number {

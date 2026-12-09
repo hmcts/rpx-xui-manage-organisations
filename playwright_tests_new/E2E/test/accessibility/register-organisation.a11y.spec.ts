@@ -415,14 +415,14 @@ test.describe('register organisation accessibility @a11y', () => {
       const steps = [
         ['company-house-details', 'What is your organisation name and Companies House number?'],
         ['payment-by-account', 'Does your organisation have a payment by account number?'],
-        ['payment-by-account-details', 'What PBA numbers does your organisation use?']
+        ['payment-by-account-details', 'What payment by account (PBA) numbers does your organisation use?']
       ] as const;
       const titles: Array<{ path: string; title: string }> = [];
       for (const [path, heading] of steps) {
         await registerOrganisationPage.openWorkflowPage(path);
         await expect(page).toHaveURL(new RegExp(`/register-org-new/${path}$`));
         await expect(page.getByRole('heading', { level: 1, name: heading, exact: true })).toBeVisible();
-        const expected = heading.replace(/[?]/g, '\\?');
+        const expected = heading.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         await recordAccessibilityCheck(testInfo, path, 'ATCE-16', 'title starts with H1', () =>
           expect.soft(page).toHaveTitle(new RegExp(`^${expected}(?:\\s|$)`), { timeout: 3000 })
         );

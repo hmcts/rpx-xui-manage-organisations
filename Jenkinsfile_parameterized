@@ -164,10 +164,13 @@ def stagePlaywrightArtifacts = { String stageDir, String sourceDir ->
 }
 
 def runPlaywrightFunctionalTests = { String environmentName ->
+    def runAccessibility = params.RUN_PLAYWRIGHT_ACCESSIBILITY == true &&
+        !currentBuild.getBuildCauses('hudson.model.Cause\$UserIdCause').isEmpty() &&
+        currentBuild.getBuildCauses('org.jenkinsci.plugins.workflow.cps.replay.ReplayCause').isEmpty()
     stage("${environmentName} Playwright Functional Replacement") {
         try {
             withEnv(playwrightBrowserEnv()) {
-                if (params.RUN_PLAYWRIGHT_ACCESSIBILITY) {
+                if (runAccessibility) {
                     parallel(
                         failFast: false,
                         playwrightAccessibility: {
@@ -232,7 +235,7 @@ def runPlaywrightFunctionalTests = { String environmentName ->
                 }
             }
         } finally {
-            if (params.RUN_PLAYWRIGHT_ACCESSIBILITY) {
+            if (runAccessibility) {
                 try {
                     stagePlaywrightArtifacts("${playwrightAccessibilityOutputRoot}/stable-artifacts", 'test-results/playwright-accessibility')
                     catchError(buildResult: 'SUCCESS', stageResult: 'UNSTABLE') {

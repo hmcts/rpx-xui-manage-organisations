@@ -82,6 +82,18 @@ describe('CaaCasesComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should provide the case type caption to the case list', () => {
+    component.navItems = [{ id: 'asylum', text: 'Asylum', total: 1 }];
+    component.currentCaseType = 'Asylum';
+    component.cases$ = of([{ case_id: '1' }]);
+    component.tableConfig = {} as TableConfig;
+
+    fixture.detectChanges();
+
+    const caseList = fixture.nativeElement.querySelector('ccd-case-list') as HTMLElement & { caption: string };
+    expect(caseList.caption).toBe('Asylum cases');
+  });
+
   it('should set current page type', () => {
     const routerUrlPropertySpy = spyOnProperty(router, 'url', 'get').and.returnValue('/unassigned-cases');
     component.setCurrentPageType();

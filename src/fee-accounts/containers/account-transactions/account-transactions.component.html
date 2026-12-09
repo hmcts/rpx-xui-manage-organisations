@@ -12,7 +12,8 @@
 <p>Last updated on {{accounts && accounts[0] ? (accounts[0].effective_date | dateFormatAtTime) : ''}}</p>
 @if (!(loading$ | async)) {
   <app-govuk-table
-    [columnConfig]="columnConfig" [rows]="accountTransactions$ | async" [firstCellIsHeader]="false" [caption]="''"
+    [columnConfig]="columnConfig" [rows]="accountTransactions$ | async" [firstCellIsHeader]="false"
+    [caption]="'Transactions'"
   ></app-govuk-table>
 } @else {
   <div>Loading...</div>

@@ -102,7 +102,7 @@ describe('PaymentByAccountDetailsComponent', () => {
     const pbaControl = component.pbaNumbers.controls[0].get('pbaNumber');
     pbaControl.setErrors({ noneOf: true });
 
-    expect((component as any).getValidationError(component.pbaNumbers.controls[0])).toEqual('This PBA number is already associated to your organisation');
+    expect((component as any).getValidationError(component.pbaNumbers.controls[0])).toEqual('This payment by account number is already associated to your organisation');
   });
 
   it('should return no validation error for a valid control', () => {

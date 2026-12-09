@@ -24,7 +24,7 @@ test.describe('PBA management accessibility', {
     await pbaManagementPage.addPbaNumber(pbaInvalidAccount);
 
     await expect(page.getByRole('textbox', { name: 'PBA Number' })).toBeVisible();
-    await expect(pbaManagementPage.validationMessage('Enter a valid PBA number')).toBeVisible();
+    await expect(pbaManagementPage.validationMessage('Enter a valid payment by account number')).toBeVisible();
     await expect(pbaManagementPage.continueButton).toBeDisabled();
     await page.setViewportSize({ width: 320, height: 800 });
     const viewportWidth = await page.evaluate(() => window.innerWidth);
@@ -49,9 +49,9 @@ test.describe('PBA management accessibility', {
     await expect(pbaManagementPage.checkPbaAccountsHeading).toBeVisible();
     await expect(pbaManagementPage.checkSummaryRow('Accounts to be added')).toContainText(pbaNewAccount);
     await expect(pbaManagementPage.checkSummaryRow('Accounts to be removed')).toContainText(pbaExistingAccount);
-    await expect(page.getByText(/You won't be able to use removed PBA accounts, unless they are verified again\./)).toBeVisible();
+    await expect(page.getByText(/Removed accounts must be verified again before you can use them for Payment by Account \(PBA\)\./)).toBeVisible();
     const changeLink = pbaManagementPage.checkSummaryRow('Accounts to be added')
-      .getByRole('link', { name: 'Change PBA account numbers' });
+      .getByRole('link', { name: 'Change Payment by Account (PBA)' });
     await expect(changeLink).toBeVisible();
     await page.setViewportSize({ width: 320, height: 800 });
     const checkPageViewportWidth = await page.evaluate(() => window.innerWidth);

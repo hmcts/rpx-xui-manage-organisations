@@ -25,7 +25,7 @@
     </div>
     @if (formDataValues.PBANumbers && formDataValues.PBANumbers.length >= 0) {
       <div app-govuk-dl-list-item class="govuk-check-your-answers__contents">
-        <ng-container question>PBA number</ng-container>
+        <ng-container question>Payment by account (PBA) number</ng-container>
         <ng-container answer>
           @for (PBANumber of formDataValues.PBANumbers; track trackByPbaNumber(PBANumber, $index)) {
             <div>
@@ -34,26 +34,26 @@
           }
           @if ((errorMessageDetailsCode | async) == '6 : PBA_NUMBER Invalid or already exists') {
             <div>
-              <div class="detailed-cya-registration-message"> {{errorMessageDetails | async}} You should check that the PBA has been entered correctly.
+              <div class="detailed-cya-registration-message"> {{errorMessageDetails | async}} Check that you entered the payment by account number correctly.
                 You should also check if your organisation has already been registered.
               If you're still having problems, contact HMCTS.</div>
             </div>
           }
         </ng-container>
         <ng-container button>
-          <a [routerLink]="'/register-org/register/organisation-pba'">Change <span class="govuk-visually-hidden">PBA number</span></a>
+          <a [routerLink]="'/register-org/register/organisation-pba'">Change <span class="govuk-visually-hidden">Payment by Account number</span></a>
         </ng-container>
       </div>
     }
     @if (formDataValues.DXnumber && formDataValues.DXexchange) {
       <div app-govuk-dl-list-item class="govuk-check-your-answers__contents">
-        <ng-container question>DX reference</ng-container>
+        <ng-container question>Document exchange (DX) reference</ng-container>
         <ng-container answer>
           <div>DX number: {{ formDataValues.DXnumber }}</div>
           <div>DX exchange: {{ formDataValues.DXexchange }}</div>
         </ng-container>
         <ng-container button>
-          <a [routerLink]="'/register-org/register/organisation-dx'">Change <span class="govuk-visually-hidden">DX reference</span></a>
+          <a [routerLink]="'/register-org/register/organisation-dx'">Change <span class="govuk-visually-hidden">Document exchange (DX) reference</span></a>
         </ng-container>
       </div>
     }

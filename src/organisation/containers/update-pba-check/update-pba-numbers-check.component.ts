@@ -16,7 +16,7 @@ import * as organisationActions from '../../store/actions';
   standalone: false
 })
 export class UpdatePbaNumbersCheckComponent implements OnInit, OnDestroy {
-  public readonly title: string = 'Check your PBA accounts';
+  public readonly title: string = 'Check your payment by account (PBA) numbers';
   public organisationDetails: OrganisationDetails;
   public errors: ErrorMessage[] = [];
   public err$: Observable<any>;

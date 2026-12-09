@@ -51,7 +51,7 @@ export class RegisterOrganisationPage extends BasePage {
   public readonly organisationRegistrationNumberInput = this.page.locator('#organisation-registration-number0');
   public readonly pbaYesRadio = this.page.locator('#pba-yes');
   public readonly pbaNoRadio = this.page.locator('#pba-no');
-  public readonly addAnotherPbaButton = this.page.getByRole('button', { name: 'Add another PBA number' });
+  public readonly addAnotherPbaButton = this.page.getByRole('button', { name: 'Add another Payment by Account number' });
   public readonly firstNameInput = this.page.locator('#first-name');
   public readonly lastNameInput = this.page.locator('#last-name');
   public readonly workEmailAddressInput = this.page.locator('#work-email-address');

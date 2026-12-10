@@ -28,6 +28,17 @@ $hmcts-page-width: 1220px;
 }
 @import "@hmcts/frontend/all";
 
+// Reapply the responsive line heights after the HMCTS header's 25px base declaration.
+.hmcts-header__link {
+  @include govuk-media-query($from: tablet) {
+    line-height: 1.25;
+  }
+
+  @include govuk-media-query($media-type: print) {
+    line-height: 1.15;
+  }
+}
+
 .jui-editor__content {
   @extend .govuk-textarea;
 }

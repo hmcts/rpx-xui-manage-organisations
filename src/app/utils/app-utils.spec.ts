@@ -189,17 +189,17 @@ describe('AppUtils', () => {
 
     it('should set correct page title', () => {
       const array = AppUtils.setPageTitle('register-org/register/organisation-pba');
-      expect(array).toEqual('Register organisation - PBA - GOV.UK');
+      expect(array).toEqual('Register organisation - Payment by account - GOV.UK');
     });
 
     it('should set correct page title', () => {
       const array = AppUtils.setPageTitle('register-org/register/organisation-have-dx');
-      expect(array).toEqual('Register organisation - DX - GOV.UK');
+      expect(array).toEqual('Register organisation - Document exchange - GOV.UK');
     });
 
     it('should set correct page title', () => {
       const array = AppUtils.setPageTitle('register-org/register/organisation-dx');
-      expect(array).toEqual('Register organisation - DX reference - GOV.UK');
+      expect(array).toEqual('Register organisation - Document exchange reference - GOV.UK');
     });
 
     it('should set correct page title', () => {
@@ -392,7 +392,7 @@ describe('AppUtils', () => {
             'pbaNumberMinLength'
           ],
           validationError: {
-            value: 'Enter a valid PBA number',
+            value: 'Enter a valid payment by account number',
             controlId: 'PBAnumber1'
           },
           classes: 'govuk-!-width-two-thirds'
@@ -411,7 +411,7 @@ describe('AppUtils', () => {
             'pbaNumberMinLength'
           ],
           validationError: {
-            value: 'Enter a valid PBA number',
+            value: 'Enter a valid payment by account number',
             controlId: 'PBAnumber2'
           },
           classes: 'govuk-!-width-two-thirds'
@@ -420,7 +420,7 @@ describe('AppUtils', () => {
       {
         button: {
           control: 'addAnotherPBANumber',
-          value: 'Add another PBA number',
+          value: 'Add another Payment by Account number',
           type: 'button',
           classes: 'hmcts-button--secondary  hmcts-add-another__add-button',
           onEvent: 'addAnotherPBANumber'
@@ -452,7 +452,7 @@ describe('AppUtils', () => {
           'pbaNumberMinLength'
         ],
         validationError: {
-          value: 'Enter a valid PBA number',
+          value: 'Enter a valid payment by account number',
           controlId: 'PBAnumber1'
         },
         classes: 'govuk-!-width-two-thirds'
@@ -460,7 +460,7 @@ describe('AppUtils', () => {
       {
         button: {
           control: 'addAnotherPBANumber',
-          value: 'Add another PBA number',
+          value: 'Add another Payment by Account number',
           type: 'button',
           classes: 'hmcts-button--secondary  hmcts-add-another__add-button',
           onEvent: 'addAnotherPBANumber'

@@ -32,14 +32,14 @@
             }
             @if (alreadyUsedError) {
               <div class="already-used-pba">{{alreadyUsedError}}
-                <br />You should check that the PBA has been entered correctly.
+                <br />Check that you entered the payment by account number correctly.
                 If you're still having problems, contact HMCTS.
               </div>
             }
           </td>
           <td class="govuk-table__cell">
             <a class="govuk-link fright" routerLink="/organisation/update-pba-numbers"
-            id="change-pending-add-pba-numbers__link" aria-label="Change PBA account numbers">Change</a>
+            id="change-pending-add-pba-numbers__link" aria-label="Change Payment by Account (PBA)">Change</a>
           </td>
         </tr>
       }
@@ -61,7 +61,7 @@
           </td>
           <td class="govuk-table__cell">
             <a class="govuk-link fright" routerLink="/organisation/update-pba-numbers"
-            id="change-pending-remove-pba-numbers__link" aria-label="Change PBA account numbers">Change</a>
+            id="change-pending-remove-pba-numbers__link" aria-label="Change Payment by Account (PBA)">Change</a>
           </td>
         </tr>
       }
@@ -73,14 +73,14 @@
       <span class="govuk-warning-text__icon" aria-hidden="true">!</span>
       <strong class="govuk-warning-text__text">
         <span class="govuk-visually-hidden">Warning</span>
-        You won't be able to use removed PBA accounts, unless they are verified again.
+        Removed accounts must be verified again before you can use them for Payment by Account (PBA).
       </strong>
     </div>
   }
 
   <div>
     <button type="submit" class="govuk-button" (click)="onSubmitClicked()">
-      Submit PBA accounts
+      Submit Payment by Account (PBA)
     </button>
   </div>
 </app-hmcts-main-wrapper>

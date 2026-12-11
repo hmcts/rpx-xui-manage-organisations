@@ -9,13 +9,13 @@ export const organisationDx = {
       {
         validationLevel: 'formControl',
         controlId: 'DXnumber',
-        text: 'Enter valid DX number',
+        text: 'Enter a valid document exchange number',
         href: '/register/organisation-name'
       },
       {
         validationLevel: 'formControl',
         controlId: 'DXexchange',
-        text: 'Enter valid DX exchange',
+        text: 'Enter a valid document exchange name',
         href: '/register/organisation-name'
       }
     ],
@@ -33,7 +33,7 @@ export const organisationDx = {
           control: 'DXnumber',
           validators: ['dxNumberMaxLength'],
           validationError: {
-            value: 'Enter valid DX number',
+            value: 'Enter a valid document exchange number',
             controlId: 'DXnumber'
           },
           classes: 'govuk-!-width-two-thirds'
@@ -52,7 +52,7 @@ export const organisationDx = {
           control: 'DXexchange',
           validators: ['dxExchangeMaxLength'],
           validationError: {
-            value: 'Enter valid DX exchange',
+            value: 'Enter a valid document exchange name',
             controlId: 'DXexchange'
           },
           classes: 'govuk-!-width-two-thirds'

@@ -37,7 +37,7 @@
   <!-- DX reference -->
   @if (organisationDxAddress?.dxNumber) {<dl class="govuk-summary-list">
     <div class="govuk-summary-list__row">
-      <dt class="govuk-summary-list__key">DX reference</dt>
+      <dt class="govuk-summary-list__key">Document exchange (DX) reference</dt>
       <dd class="govuk-summary-list__value">
         {{organisationDxAddress.dxNumber}}
         @if (organisationDxAddress.dxExchange) {<span>, {{organisationDxAddress.dxExchange}}</span>}
@@ -56,7 +56,7 @@
   <!-- PBA Numbers -->
   <dl class="govuk-summary-list">
     <div class="govuk-summary-list__row">
-      <dt class="govuk-summary-list__key">PBA numbers</dt>
+      <dt class="govuk-summary-list__key">Payment by account (PBA) numbers</dt>
       <dd class="govuk-summary-list__value">
         @for (pba of organisationPaymentAccount; track pba.pbaNumber) {
         <div>
@@ -70,7 +70,7 @@
       </dd>
       @if (showChangePbaNumberLink) {<dd class="govuk-summary-list__actions">
         <a class="govuk-link" id="change-pba-account-numbers__link" routerLink="/organisation/update-pba-numbers">
-          Change<span class="govuk-visually-hidden">PBA numbers</span>
+          Change<span class="govuk-visually-hidden"> Payment by Account (PBA)</span>
         </a>
       </dd>}
     </div>
@@ -151,7 +151,7 @@
       </tr>
       <!-- PBA Numbers -->
       <tr class="govuk-table__row">
-        <th class="govuk-table__header" scope="row">PBA numbers</th>
+        <th class="govuk-table__header" scope="row">Payment by account (PBA) numbers</th>
         <td class="govuk-table__cell">
           <div class="govuk-grid-row">
             <div class="govuk-grid-column-three-quarters">
@@ -167,7 +167,7 @@
             </div>
             <div class="govuk-grid-column-one-quarter govuk-!-text-align-right">
               @if (showChangePbaNumberLink) {<a class="govuk-link fright" routerLink="/organisation/update-pba-numbers"
-                id="change-pba-account-numbers__link" aria-label="Change PBA account numbers">Change</a>}
+                id="change-pba-account-numbers__link" aria-label="Change Payment by Account (PBA)">Change</a>}
             </div>
           </div>
         </td>
@@ -177,19 +177,19 @@
         <th class="govuk-table__header" scope="row">PBA number</th>
         <td class="govuk-table__cell">
           <div>
-            <p>Until you've added one or more payment by account (PBA) numbers,
+            <p>Until you've added one or more PBA numbers,
               you won't be able to make payments when creating a case or view your transactions.</p>
           </div>
         </td>
       </tr>}
       @if (organisationDxAddress && organisationDxAddress.dxNumber) {<tr class="govuk-table__row">
-        <th class="govuk-table__header" scope="row">DX number</th>
+        <th class="govuk-table__header" scope="row">Document exchange (DX) number</th>
         <td class="govuk-table__cell">
           <div>{{organisationDxAddress.dxNumber}}</div>
         </td>
       </tr>}
       @if (organisationDxAddress && organisationDxAddress.dxExchange) {<tr class="govuk-table__row">
-        <th class="govuk-table__header" scope="row">DX exchange</th>
+        <th class="govuk-table__header" scope="row">Document exchange (DX) exchange</th>
         <td class="govuk-table__cell">
           <div>{{organisationDxAddress.dxExchange}}</div>
         </td>

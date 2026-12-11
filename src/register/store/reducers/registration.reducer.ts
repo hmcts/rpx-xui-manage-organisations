@@ -35,13 +35,13 @@ export const newPBAElement = (newPBAIndex) => {
           validationErrorId: 'duplicatedPBAError',
           validationLevel: 'formControl',
           controls: 'PBANumber',
-          text: 'You have entered this PBA number more than once'
+          text: 'You have entered this payment by account number more than once'
         },
         {
           validationErrorId: 'invalidPBANumberError',
           validationLevel: 'formControl',
           controls: 'PBANumber',
-          text: 'Enter a valid PBA number'
+          text: 'Enter a valid payment by account number'
         }
       ],
       classes: 'govuk-width-input-button'
@@ -319,7 +319,7 @@ function getApiMessageMapped(apiError: string, apiErrorDescription: string): str
     if (apiError) {
       if (apiError.includes('PBA_NUMBER Invalid or already exists')) {
         const pbaErrorNumber = apiErrorDescription.substring(apiErrorDescription.indexOf(')=(') + 3, apiErrorDescription.indexOf(') already exists'));
-        apiMessageMapped = `This PBA number ${pbaErrorNumber} has already been used.`;
+        apiMessageMapped = `This payment by account number ${pbaErrorNumber} has already been used.`;
       }
       if (apiError.includes(apiErrors[key])) {
         apiMessageMapped = errorMessageMappings[key];

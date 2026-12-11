@@ -59,7 +59,7 @@ describe('RegistrationReducer', () => {
               {
                 button: {
                   control: 'addAnotherPBANumber',
-                  value: 'Add another PBA number',
+                  value: 'Add another Payment by Account number',
                   type: 'button',
                   classes: 'hmcts-button--secondary  hmcts-add-another__add-button',
                   onEvent: 'addAnotherPBANumber'
@@ -112,13 +112,13 @@ describe('RegistrationReducer', () => {
                       validationErrorId: 'duplicatedPBAError',
                       validationLevel: 'formControl',
                       controls: 'PBANumber',
-                      text: 'You have entered this PBA number more than once'
+                      text: 'You have entered this payment by account number more than once'
                     },
                     {
                       validationErrorId: 'invalidPBANumberError',
                       validationLevel: 'formControl',
                       controls: 'PBANumber',
-                      text: 'Enter a valid PBA number'
+                      text: 'Enter a valid payment by account number'
                     }
                   ],
                   classes: 'govuk-width-input-button'
@@ -127,7 +127,7 @@ describe('RegistrationReducer', () => {
               {
                 button: {
                   control: 'addAnotherPBANumber',
-                  value: 'Add another PBA number',
+                  value: 'Add another Payment by Account number',
                   type: 'button',
                   classes: 'hmcts-button--secondary  hmcts-add-another__add-button',
                   onEvent: 'addAnotherPBANumber'
@@ -180,13 +180,13 @@ describe('RegistrationReducer', () => {
                       validationErrorId: 'duplicatedPBAError',
                       validationLevel: 'formControl',
                       controls: 'PBANumber',
-                      text: 'You have entered this PBA number more than once'
+                      text: 'You have entered this payment by account number more than once'
                     },
                     {
                       validationErrorId: 'invalidPBANumberError',
                       validationLevel: 'formControl',
                       controls: 'PBANumber',
-                      text: 'Enter a valid PBA number'
+                      text: 'Enter a valid payment by account number'
                     }
                   ],
                   classes: 'govuk-width-input-button'
@@ -210,13 +210,13 @@ describe('RegistrationReducer', () => {
                       validationErrorId: 'duplicatedPBAError',
                       validationLevel: 'formControl',
                       controls: 'PBANumber',
-                      text: 'You have entered this PBA number more than once'
+                      text: 'You have entered this payment by account number more than once'
                     },
                     {
                       validationErrorId: 'invalidPBANumberError',
                       validationLevel: 'formControl',
                       controls: 'PBANumber',
-                      text: 'Enter a valid PBA number'
+                      text: 'Enter a valid payment by account number'
                     }
                   ],
                   classes: 'govuk-width-input-button'
@@ -225,7 +225,7 @@ describe('RegistrationReducer', () => {
               {
                 button: {
                   control: 'addAnotherPBANumber',
-                  value: 'Add another PBA number',
+                  value: 'Add another Payment by Account number',
                   type: 'button',
                   classes: 'hmcts-button--secondary  hmcts-add-another__add-button',
                   onEvent: 'addAnotherPBANumber'
@@ -280,13 +280,13 @@ describe('RegistrationReducer', () => {
                       validationErrorId: 'duplicatedPBAError',
                       validationLevel: 'formControl',
                       controls: 'PBANumber',
-                      text: 'You have entered this PBA number more than once'
+                      text: 'You have entered this payment by account number more than once'
                     },
                     {
                       validationErrorId: 'invalidPBANumberError',
                       validationLevel: 'formControl',
                       controls: 'PBANumber',
-                      text: 'Enter a valid PBA number'
+                      text: 'Enter a valid payment by account number'
                     }
                   ],
                   classes: 'govuk-width-input-button'
@@ -310,13 +310,13 @@ describe('RegistrationReducer', () => {
                       validationErrorId: 'duplicatedPBAError',
                       validationLevel: 'formControl',
                       controls: 'PBANumber',
-                      text: 'You have entered this PBA number more than once'
+                      text: 'You have entered this payment by account number more than once'
                     },
                     {
                       validationErrorId: 'invalidPBANumberError',
                       validationLevel: 'formControl',
                       controls: 'PBANumber',
-                      text: 'Enter a valid PBA number'
+                      text: 'Enter a valid payment by account number'
                     }
                   ],
                   classes: 'govuk-width-input-button'
@@ -325,7 +325,7 @@ describe('RegistrationReducer', () => {
               {
                 button: {
                   control: 'addAnotherPBANumber',
-                  value: 'Add another PBA number',
+                  value: 'Add another Payment by Account number',
                   type: 'button',
                   classes: 'hmcts-button--secondary  hmcts-add-another__add-button',
                   onEvent: 'addAnotherPBANumber'
@@ -378,13 +378,13 @@ describe('RegistrationReducer', () => {
                       validationErrorId: 'duplicatedPBAError',
                       validationLevel: 'formControl',
                       controls: 'PBANumber',
-                      text: 'You have entered this PBA number more than once'
+                      text: 'You have entered this payment by account number more than once'
                     },
                     {
                       validationErrorId: 'invalidPBANumberError',
                       validationLevel: 'formControl',
                       controls: 'PBANumber',
-                      text: 'Enter a valid PBA number'
+                      text: 'Enter a valid payment by account number'
                     }
                   ],
                   classes: 'govuk-width-input-button'
@@ -408,13 +408,13 @@ describe('RegistrationReducer', () => {
                       validationErrorId: 'duplicatedPBAError',
                       validationLevel: 'formControl',
                       controls: 'PBANumber',
-                      text: 'You have entered this PBA number more than once'
+                      text: 'You have entered this payment by account number more than once'
                     },
                     {
                       validationErrorId: 'invalidPBANumberError',
                       validationLevel: 'formControl',
                       controls: 'PBANumber',
-                      text: 'Enter a valid PBA number'
+                      text: 'Enter a valid payment by account number'
                     }
                   ],
                   classes: 'govuk-width-input-button'
@@ -438,13 +438,13 @@ describe('RegistrationReducer', () => {
                       validationErrorId: 'duplicatedPBAError',
                       validationLevel: 'formControl',
                       controls: 'PBANumber',
-                      text: 'You have entered this PBA number more than once'
+                      text: 'You have entered this payment by account number more than once'
                     },
                     {
                       validationErrorId: 'invalidPBANumberError',
                       validationLevel: 'formControl',
                       controls: 'PBANumber',
-                      text: 'Enter a valid PBA number'
+                      text: 'Enter a valid payment by account number'
                     }
                   ],
                   classes: 'govuk-width-input-button'
@@ -453,7 +453,7 @@ describe('RegistrationReducer', () => {
               {
                 button: {
                   control: 'addAnotherPBANumber',
-                  value: 'Add another PBA number',
+                  value: 'Add another Payment by Account number',
                   type: 'button',
                   classes: 'hmcts-button--secondary  hmcts-add-another__add-button',
                   onEvent: 'addAnotherPBANumber'
@@ -485,7 +485,7 @@ describe('RegistrationReducer', () => {
         value: {
           PBANumber1: 'PBA1111111',
           PBANumber2: 'PBA3333333',
-          addAnotherPBANumber: 'Add another PBA number',
+          addAnotherPBANumber: 'Add another Payment by Account number',
           createButton: 'Continue'
         },
         pageId: 'organisation-pba'
@@ -517,13 +517,13 @@ describe('RegistrationReducer', () => {
                       validationErrorId: 'duplicatedPBAError',
                       validationLevel: 'formControl',
                       controls: 'PBANumber',
-                      text: 'You have entered this PBA number more than once'
+                      text: 'You have entered this payment by account number more than once'
                     },
                     {
                       validationErrorId: 'invalidPBANumberError',
                       validationLevel: 'formControl',
                       controls: 'PBANumber',
-                      text: 'Enter a valid PBA number'
+                      text: 'Enter a valid payment by account number'
                     }
                   ],
                   classes: 'govuk-width-input-button'
@@ -547,13 +547,13 @@ describe('RegistrationReducer', () => {
                       validationErrorId: 'duplicatedPBAError',
                       validationLevel: 'formControl',
                       controls: 'PBANumber',
-                      text: 'You have entered this PBA number more than once'
+                      text: 'You have entered this payment by account number more than once'
                     },
                     {
                       validationErrorId: 'invalidPBANumberError',
                       validationLevel: 'formControl',
                       controls: 'PBANumber',
-                      text: 'Enter a valid PBA number'
+                      text: 'Enter a valid payment by account number'
                     }
                   ],
                   classes: 'govuk-width-input-button'
@@ -562,7 +562,7 @@ describe('RegistrationReducer', () => {
               {
                 button: {
                   control: 'addAnotherPBANumber',
-                  value: 'Add another PBA number',
+                  value: 'Add another Payment by Account number',
                   type: 'button',
                   classes: 'hmcts-button--secondary  hmcts-add-another__add-button',
                   onEvent: 'addAnotherPBANumber'

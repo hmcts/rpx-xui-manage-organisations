@@ -10,20 +10,20 @@ export const pbaNumber = {
         validationErrorId: 'duplicatedPBAError',
         validationLevel: 'formGroup',
         controls: 'PBANumber',
-        text: 'You have entered this PBA number more than once'
+        text: 'You have entered this payment by account number more than once'
       },
       {
         validatorFunc: 'invalidPBANumberCheck',
         validationErrorId: 'invalidPBANumberError',
         validationLevel: 'formGroup',
         controls: 'PBANumber',
-        text: 'Enter a valid PBA number'
+        text: 'Enter a valid payment by account number'
       }],
     validationHeaderErrorMessages: [
       {
         validationLevel: 'formControl',
         controlId: 'PBANumber1',
-        text: 'Enter a valid PBA number'
+        text: 'Enter a valid payment by account number'
       }
     ],
     groups: [
@@ -41,13 +41,13 @@ export const pbaNumber = {
               validationErrorId: 'duplicatedPBAError',
               validationLevel: 'formControl',
               controls: 'PBANumber',
-              text: 'You have entered this PBA number more than once'
+              text: 'You have entered this payment by account number more than once'
             },
             {
               validationErrorId: 'invalidPBANumberError',
               validationLevel: 'formControl',
               controls: 'PBANumber',
-              text: 'Enter a valid PBA number'
+              text: 'Enter a valid payment by account number'
             }
           ],
           classes: 'govuk-width-input-button'
@@ -56,7 +56,7 @@ export const pbaNumber = {
       {
         button: {
           control: 'addAnotherPBANumber',
-          value: 'Add another PBA number',
+          value: 'Add another Payment by Account number',
           type: 'button',
           classes: 'hmcts-button--secondary  hmcts-add-another__add-button',
           onEvent: 'addAnotherPBANumber'

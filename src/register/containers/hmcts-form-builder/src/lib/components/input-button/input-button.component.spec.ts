@@ -20,13 +20,13 @@ describe('InputButtonComponent', () => {
       validationErrorId: 'duplicatedPBAError',
       validationLevel: 'formControl',
       controls: 'PBANumber',
-      text: 'You have entered this PBA number more than once'
+      text: 'You have entered this payment by account number more than once'
     },
     {
       validationErrorId: 'invalidPBANumberError',
       validationLevel: 'formControl',
       controls: 'PBANumber',
-      text: 'Enter a valid PBA number'
+      text: 'Enter a valid payment by account number'
     }
   ];
 
@@ -96,7 +96,7 @@ describe('InputButtonComponent', () => {
     pbaNumber1.setErrors({ duplicatedPBAError: true });
     const formGroup = new FormGroup({ PBANumber1: pbaNumber1 });
     const hasError = component.hasValidationError(formGroup, 'PBANumber1');
-    expect(component.validationError).toBe('You have entered this PBA number more than once');
+    expect(component.validationError).toBe('You have entered this payment by account number more than once');
     expect(hasError).toBeTruthy();
   });
 
@@ -106,7 +106,7 @@ describe('InputButtonComponent', () => {
     pbaNumber1.setErrors({ invalidPBANumberError: true });
     const formGroup = new FormGroup({ PBANumber1: pbaNumber1 });
     const hasError = component.hasValidationError(formGroup, 'PBANumber1');
-    expect(component.validationError).toBe('Enter a valid PBA number');
+    expect(component.validationError).toBe('Enter a valid payment by account number');
     expect(hasError).toBeTruthy();
   });
 

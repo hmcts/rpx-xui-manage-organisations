@@ -59,7 +59,7 @@ test.describe('PBA management', { tag: ['@integration', '@integration-pba-manage
       });
       await expect(page).toHaveURL(/\/organisation$/);
       await expect(pbaManagementPage.successBanner).toContainText(
-        'PBA numbers submitted. We\'ll email you once they\'re approved.'
+        'Payment by account numbers submitted. We\'ll email you once they\'re approved.'
       );
       await expect(pbaManagementPage.organisationPbaSummary()).toContainText(`${pbaNewAccount} (Pending approval)`);
       await expect(pbaManagementPage.organisationPbaSummary()).not.toContainText(pbaExistingAccount);

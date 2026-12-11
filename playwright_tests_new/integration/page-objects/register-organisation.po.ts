@@ -229,7 +229,7 @@ export class RegisterOrganisationPage {
   }
 
   public async addAnotherPaymentByAccountNumber(): Promise<void> {
-    await this.page.getByRole('button', { name: 'Add another PBA number' }).click();
+    await this.page.getByRole('button', { name: 'Add another Payment by Account number' }).click();
   }
 
   public async enterContactDetails(contactDetails: {

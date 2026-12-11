@@ -151,13 +151,13 @@ export class AppUtils {
       return 'Register organisation - Organisation address - GOV.UK';
     }
     if (url.indexOf('register-org/register/organisation-pba') !== -1) {
-      return 'Register organisation - PBA - GOV.UK';
+      return 'Register organisation - Payment by account - GOV.UK';
     }
     if (url.indexOf('register-org/register/organisation-have-dx') !== -1) {
-      return 'Register organisation - DX - GOV.UK';
+      return 'Register organisation - Document exchange - GOV.UK';
     }
     if (url.indexOf('register-org/register/organisation-dx') !== -1) {
-      return 'Register organisation - DX reference - GOV.UK';
+      return 'Register organisation - Document exchange reference - GOV.UK';
     }
     if (url.indexOf('register-org/register/haveSra') !== -1) {
       return 'Register organisation - SRA - GOV.UK';

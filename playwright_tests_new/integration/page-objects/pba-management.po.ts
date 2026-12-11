@@ -11,19 +11,19 @@ export class PbaManagementPage {
   public readonly submitPbaAccountsButton: Locator;
 
   constructor(private readonly page: Page) {
-    this.addAnotherPbaButton = this.page.getByRole('button', { name: 'Add another PBA number' });
+    this.addAnotherPbaButton = this.page.getByRole('button', { name: 'Add another Payment by Account number' });
     this.changePbaAccountsLink = this.page.locator('#change-pba-account-numbers__link');
-    this.checkPbaAccountsHeading = this.page.getByRole('heading', { name: 'Check your PBA accounts' });
+    this.checkPbaAccountsHeading = this.page.getByRole('heading', { name: 'Check your payment by account (PBA) numbers' });
     this.continueButton = this.page.getByRole('button', { name: 'Continue' });
     this.organisationHeading = this.page.getByRole('heading', { name: 'Organisation' });
-    this.pbaAccountsHeading = this.page.getByRole('heading', { name: 'Add or remove PBA accounts' });
+    this.pbaAccountsHeading = this.page.getByRole('heading', { name: 'Add or remove payment by account (PBA) numbers' });
     this.successBanner = this.page.locator('.hmcts-banner--success');
-    this.submitPbaAccountsButton = this.page.getByRole('button', { name: 'Submit PBA accounts' });
+    this.submitPbaAccountsButton = this.page.getByRole('button', { name: 'Submit Payment by Account (PBA)' });
   }
 
   public organisationPbaSummary(): Locator {
     return this.page.locator('.govuk-summary-list__row, .govuk-table__row').filter({
-      has: this.page.locator('.govuk-summary-list__key, .govuk-table__header', { hasText: 'PBA numbers' })
+      has: this.page.locator('.govuk-summary-list__key, .govuk-table__header', { hasText: 'Payment by account (PBA) numbers' })
     });
   }
 

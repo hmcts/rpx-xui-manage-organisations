@@ -1,12 +1,12 @@
 
-const pbaErrorMessage = 'Enter a PBA number, for example PBA1234567 ';
+const pbaErrorMessage = 'Enter a payment by account number, for example PBA1234567 ';
 const pbaErrorMessages = [`There is a problem. ${pbaErrorMessage} `];
 const errorMessagePlaceHolder = 'xxxxxxxxxx';
 const pbaServerErrorMessages = 'There is problem with the services, please try again later';
-const pbaErrorAlreadyUsedHeaderMessage = `This PBA number ${errorMessagePlaceHolder} has already been used.`;
-const pbaErrorAlreadyUsedHeaderMessages = [`This PBA number ${errorMessagePlaceHolder} has already been used. `];
-const pbaErrorAlreadyUsedMessages = [`${pbaErrorAlreadyUsedHeaderMessage}You should check that the PBA has been entered correctly. You should also check if your organisationhas already been registered.  If you are still having problems, contact HMCTS.`];
-const pbaErrorEnteredMoreThanOnceMessage = `This PBA number ${errorMessagePlaceHolder} has been entered more than once.`;
+const pbaErrorAlreadyUsedHeaderMessage = `This payment by account number ${errorMessagePlaceHolder} has already been used.`;
+const pbaErrorAlreadyUsedHeaderMessages = [`This payment by account number ${errorMessagePlaceHolder} has already been used. `];
+const pbaErrorAlreadyUsedMessages = [`${pbaErrorAlreadyUsedHeaderMessage} Check that you entered the payment by account number correctly. You should also check if your organisation has already been registered. If you are still having problems, contact HMCTS.`];
+const pbaErrorEnteredMoreThanOnceMessage = `This payment by account number ${errorMessagePlaceHolder} has been entered more than once.`;
 const pbaErroEnteredMoreThanOnceHeaderMessages = [`There is a problem. ${pbaErrorEnteredMoreThanOnceMessage} `];
 
 //     You have entered this PBA number more than once

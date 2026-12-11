@@ -45,21 +45,21 @@ const assertOptionalOtherOrganisationCheckYourAnswers = async (
   }
 
   await expect(registerOrganisationPage.summaryValue(
-    'Do you have a document exchange reference for your main office?'
+    'Do you have a document exchange (DX) reference for your main office?'
   )).toContainText('Yes');
-  await expect(registerOrganisationPage.summaryValue('What\'s the DX reference for this office?')).toContainText(
+  await expect(registerOrganisationPage.summaryValue('What\'s the document exchange (DX) reference for this office?')).toContainText(
     optionalOtherOrganisationRegistration.dxNumber
   );
   for (const service of optionalOtherOrganisationRegistration.services) {
     await expect(registerOrganisationPage.summaryValue('Service to access')).toContainText(service.value);
   }
   await expect(registerOrganisationPage.summaryValue(
-    'Does your organisation have a payment by account number?'
+    'Does your organisation have a payment by account (PBA) number?'
   )).toContainText('Yes');
-  await expect(registerOrganisationPage.summaryValue('What PBA numbers does your organisation use?')).toContainText(
+  await expect(registerOrganisationPage.summaryValue('What payment by account (PBA) numbers does your organisation use?')).toContainText(
     optionalOtherOrganisationRegistration.pbaNumbers[0]
   );
-  await expect(registerOrganisationPage.summaryValue('What PBA numbers does your organisation use?')).toContainText(
+  await expect(registerOrganisationPage.summaryValue('What payment by account (PBA) numbers does your organisation use?')).toContainText(
     optionalOtherOrganisationRegistration.pbaNumbers[1]
   );
   await expect(registerOrganisationPage.summaryValue('Regulatory organisation type')).toContainText(
@@ -108,16 +108,16 @@ const assertMinimumSolicitorCheckYourAnswers = async (
   }
 
   await expect(registerOrganisationPage.summaryValue(
-    'Do you have a document exchange reference for your main office?'
+    'Do you have a document exchange (DX) reference for your main office?'
   )).toContainText('No');
-  await expect(registerOrganisationPage.summaryRow('What\'s the DX reference for this office?')).toHaveCount(0);
+  await expect(registerOrganisationPage.summaryRow('What\'s the document exchange (DX) reference for this office?')).toHaveCount(0);
   for (const service of minimumSolicitorRegistration.services) {
     await expect(registerOrganisationPage.summaryValue('Service to access')).toContainText(service.value);
   }
   await expect(registerOrganisationPage.summaryValue(
-    'Does your organisation have a payment by account number?'
+    'Does your organisation have a payment by account (PBA) number?'
   )).toContainText('No');
-  await expect(registerOrganisationPage.summaryRow('What PBA numbers does your organisation use?')).toHaveCount(0);
+  await expect(registerOrganisationPage.summaryRow('What payment by account (PBA) numbers does your organisation use?')).toHaveCount(0);
   await expect(registerOrganisationPage.summaryValue('Regulatory organisation type')).toContainText(
     'Solicitor Regulation Authority (SRA)'
   );
@@ -167,18 +167,18 @@ const assertOptionalSolicitorCheckYourAnswers = async (
   }
 
   await expect(registerOrganisationPage.summaryValue(
-    'Do you have a document exchange reference for your main office?'
+    'Do you have a document exchange (DX) reference for your main office?'
   )).toContainText('Yes');
-  await expect(registerOrganisationPage.summaryValue('What\'s the DX reference for this office?')).toContainText(
+  await expect(registerOrganisationPage.summaryValue('What\'s the document exchange (DX) reference for this office?')).toContainText(
     optionalSolicitorRegistration.dxNumber
   );
   await expect(registerOrganisationPage.summaryValue(
-    'Does your organisation have a payment by account number?'
+    'Does your organisation have a payment by account (PBA) number?'
   )).toContainText('Yes');
-  await expect(registerOrganisationPage.summaryValue('What PBA numbers does your organisation use?')).toContainText(
+  await expect(registerOrganisationPage.summaryValue('What payment by account (PBA) numbers does your organisation use?')).toContainText(
     optionalSolicitorRegistration.pbaNumbers[0]
   );
-  await expect(registerOrganisationPage.summaryValue('What PBA numbers does your organisation use?')).toContainText(
+  await expect(registerOrganisationPage.summaryValue('What payment by account (PBA) numbers does your organisation use?')).toContainText(
     optionalSolicitorRegistration.pbaNumbers[1]
   );
   await expect(registerOrganisationPage.summaryValue('Regulatory organisation type')).toContainText(

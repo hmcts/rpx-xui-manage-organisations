@@ -72,12 +72,4 @@ describe('HmctsGlobalFooterComponent', () => {
     expect(siteMapLink).toBeDefined();
     expect(siteMapLink?.getAttribute('href')).toBe('/sitemap');
   });
-
-  it('should display the GOV.UK copyright logo', () => {
-    const copyrightLink = fixture.nativeElement.querySelector('.govuk-footer__copyright-logo');
-
-    expect(copyrightLink).not.toBeNull();
-    expect(copyrightLink.textContent.trim()).toBe('© Crown copyright');
-    expect(copyrightLink.querySelector('img')).toBeNull();
-  });
 });

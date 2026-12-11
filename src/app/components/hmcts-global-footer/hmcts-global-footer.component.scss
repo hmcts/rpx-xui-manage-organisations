@@ -1,14 +1,10 @@
 .hmcts-footer__licence {
-  display: block;
-  margin-top: 18px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
 
   .govuk-footer__licence-logo {
-    display: block;
-    margin: 0 0 8px;
-  }
-
-  .govuk-footer__licence-description {
-    display: block;
-    max-width: 430px;
+    flex-shrink: 0;
+    margin: 0;
   }
 }

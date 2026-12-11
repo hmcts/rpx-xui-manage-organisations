@@ -59,7 +59,7 @@ test(
     await expect(registerOrganisationPage.summaryValue(
       'Do you have a document exchange (DX) reference for your main office?'
     )).toContainText('Yes');
-    await expect(registerOrganisationPage.summaryValue('What\'s the DX reference for this office?')).toContainText(data.dxNumber);
+    await expect(registerOrganisationPage.summaryValue('What\'s the document exchange (DX) reference for this office?')).toContainText(data.dxNumber);
     await expect(registerOrganisationPage.summaryValue('Service to access')).toContainText('Divorce');
     await expect(registerOrganisationPage.summaryValue('Does your organisation have a payment by account (PBA) number?')).toContainText('No');
     await expect(registerOrganisationPage.summaryValue('Regulatory organisation type')).toContainText(data.regulatorNumber);

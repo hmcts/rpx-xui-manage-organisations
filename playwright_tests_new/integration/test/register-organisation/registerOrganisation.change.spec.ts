@@ -81,7 +81,7 @@ const checkYourAnswersChangeLinkCases: CheckYourAnswersChangeLinkCase[] = [
     },
     expectedUrl: /\/register-org-new\/document-exchange-reference-details$/,
     name: 'DX reference',
-    summaryLabel: 'What\'s the DX reference for this office?'
+    summaryLabel: 'What\'s the document exchange (DX) reference for this office?'
   },
   {
     assertPopulatedFields: async (registerOrganisationPage) => {
@@ -104,7 +104,7 @@ const checkYourAnswersChangeLinkCases: CheckYourAnswersChangeLinkCase[] = [
     },
     expectedUrl: /\/register-org-new\/payment-by-account-details$/,
     name: 'PBA numbers',
-    summaryLabel: 'What PBA numbers does your organisation use?'
+    summaryLabel: 'What payment by account (PBA) numbers does your organisation use?'
   },
   {
     assertPopulatedFields: async (registerOrganisationPage) => {
@@ -292,7 +292,7 @@ test.describe('Register organisation Check Your Answers change links', {
     await expect(registerOrganisationPage.summaryValue('Organisation name')).toContainText(
       optionalOtherOrganisationRegistration.companyName
     );
-    await expect(registerOrganisationPage.summaryValue('What\'s the DX reference for this office?')).toContainText(
+    await expect(registerOrganisationPage.summaryValue('What\'s the document exchange (DX) reference for this office?')).toContainText(
       optionalOtherOrganisationRegistration.dxNumber
     );
   });
@@ -352,11 +352,11 @@ test.describe('Register organisation Check Your Answers change links', {
       await expect(registerOrganisationPage.summaryValue(
         'Do you have a document exchange (DX) reference for your main office?'
       )).toContainText('No');
-      await expect(registerOrganisationPage.summaryRow('What\'s the DX reference for this office?')).toHaveCount(0);
+      await expect(registerOrganisationPage.summaryRow('What\'s the document exchange (DX) reference for this office?')).toHaveCount(0);
       await expect(registerOrganisationPage.summaryValue(
         'Does your organisation have a payment by account (PBA) number?'
       )).toContainText('No');
-      await expect(registerOrganisationPage.summaryRow('What PBA numbers does your organisation use?')).toHaveCount(0);
+      await expect(registerOrganisationPage.summaryRow('What payment by account (PBA) numbers does your organisation use?')).toHaveCount(0);
       await expect(registerOrganisationPage.summaryValue(
         'Are you (as an individual) registered with a regulator?'
       )).toContainText('No');

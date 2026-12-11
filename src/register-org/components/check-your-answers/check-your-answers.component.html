@@ -124,7 +124,7 @@
         </div>
         @if (registrationData.hasDxReference) {
           <div class="govuk-summary-list__row">
-            <dt class="govuk-summary-list__key">What's the DX reference for this office?</dt>
+            <dt class="govuk-summary-list__key">What's the document exchange (DX) reference for this office?</dt>
             <dd class="govuk-summary-list__value">
               {{registrationData.dxNumber}}@if (registrationData.dxExchange) {
               <span>, {{registrationData.dxExchange}}</span>
@@ -174,7 +174,7 @@
       </div>
       @if (registrationData.hasPBA) {
         <div class="govuk-summary-list__row">
-          <dt class="govuk-summary-list__key">What PBA numbers does your organisation use?</dt>
+          <dt class="govuk-summary-list__key">What payment by account (PBA) numbers does your organisation use?</dt>
           <dd class="govuk-summary-list__value">
             @for (pbaNumber of registrationData.pbaNumbers; track trackByOrgPba($index, pbaNumber)) {
               <div>

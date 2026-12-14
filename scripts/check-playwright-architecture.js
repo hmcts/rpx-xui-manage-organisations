@@ -313,6 +313,7 @@ for (const [scriptName, expectedCommand] of Object.entries(cnpCompatibilityScrip
 
 for (const [scriptName, expectedCommand] of Object.entries({
   'test:accessibility:playwright': 'node scripts/run-playwright-accessibility.js',
+  'test:accessibility:playwright:raw': 'node scripts/run-playwright-accessibility.js',
   'test:wave-a11y:playwright': 'node scripts/run-playwright-wave-a11y.js'
 })) {
   const actualCommand = packageJson.scripts?.[scriptName];

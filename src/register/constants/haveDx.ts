@@ -29,12 +29,12 @@ export const haveDx = {
                 {
                   value: 'yes',
                   text: 'Yes',
-                  hiddenAccessibilityText: 'some hidden text'
+                  hiddenAccessibilityText: 'Do you have a Document Exchange (DX) reference for your main office?'
                 },
                 {
                   value: 'no',
                   text: 'No',
-                  hiddenAccessibilityText: 'some hidden text'
+                  hiddenAccessibilityText: 'Do you have a Document Exchange (DX) reference for your main office?'
                 }
               ]
             }

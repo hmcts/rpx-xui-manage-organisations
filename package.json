@@ -47,6 +47,7 @@
     "start:node:docker": "PUI_ENV=ldocker;cd api && yarn watch",
     "test": "yarn test:ng",
     "test:accessibility:playwright": "node scripts/run-playwright-accessibility.js",
+    "test:accessibility:playwright:raw": "node scripts/run-playwright-accessibility.js",
     "test:a11y": "sh -c 'if [ \"${RUN_PLAYWRIGHT_A11Y:-}\" = \"true\" ]; then yarn test:accessibility:playwright \"$@\"; else echo \"Skipping Playwright accessibility in this stage. Set RUN_PLAYWRIGHT_A11Y=true to execute the unified accessibility pack.\"; fi' --",
     "test:a11y:playwright": "node scripts/run-playwright-a11y.js",
     "test:wave-a11y": "sh -c 'if [ \"${RUN_PLAYWRIGHT_WAVE_A11Y:-}\" = \"true\" ]; then yarn test:accessibility:playwright \"$@\"; else echo \"Skipping Playwright accessibility in this stage. Set RUN_PLAYWRIGHT_WAVE_A11Y=true to execute the unified accessibility pack.\"; fi' --",

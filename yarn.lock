@@ -6224,14 +6224,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@playwright/test@npm:1.64.1":
-  version: 1.64.1
-  resolution: "@playwright/test@npm:1.64.1"
+"@playwright/test@npm:1.66.0":
+  version: 1.66.0
+  resolution: "@playwright/test@npm:1.66.0"
   dependencies:
-    playwright: "npm:1.64.1"
+    playwright: "npm:1.66.0"
   bin:
     playwright: cli.js
-  checksum: 10/589855c5fbc9ebbfb072e77e4b24a646f302ca9823d56ac3ff08a8e4ecf7ee13a390fe19236f4f9737e9a736194324f244f90c409a10edeb480c5f99ce77d10e
+  checksum: 10/5865fffc8eb10b52fe1df15678f9c5883800dbb1bf5397bea17f1f3fe18d9ad8c1efde21140f10781273d7580c44ddaa6c778d2209ae1e2198738200c9dcce4e
   languageName: node
   linkType: hard
 
@@ -18107,12 +18107,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"playwright-core@npm:1.64.1":
-  version: 1.64.1
-  resolution: "playwright-core@npm:1.64.1"
+"playwright-core@npm:1.66.0":
+  version: 1.66.0
+  resolution: "playwright-core@npm:1.66.0"
   bin:
     playwright-core: cli.js
-  checksum: 10/4a173590bc784d8d5bfe2cace53ccc31316dac11475660b59cea24a2e833875d87183d41a957a20355301ac2b339a17940faaf0b42217156fa9c0c3cfdd4633c
+  checksum: 10/62b0c7d47c497720d2834208b815cfdcc9112b2896131c6c48fe619770a78811d85e58e424acb9fbb38fd8b8ec66624e49bc86798cc57bbf79da9f67b7b8b68b
   languageName: node
   linkType: hard
 
@@ -18132,14 +18132,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"playwright@npm:1.64.1":
-  version: 1.64.1
-  resolution: "playwright@npm:1.64.1"
+"playwright@npm:1.66.0":
+  version: 1.66.0
+  resolution: "playwright@npm:1.66.0"
   dependencies:
-    playwright-core: "npm:1.64.1"
+    playwright-core: "npm:1.66.0"
   bin:
     playwright: cli.js
-  checksum: 10/1096fa91e433f84c8677433a26052aa4f269bf0811aa793fe667d7053feb1c2852e9f10f9f0cced77fa2678f8580ed47192f29adbc9c027efa5ba87b38e23e50
+  checksum: 10/e9927da6c08be7585195fb704dab574eb30fc771c97386407d299092cc77bc4532a517727ec9ccbfb595435e6f218982b0a42e1f82845a9453e89194b0ee6098
   languageName: node
   linkType: hard
 
@@ -19446,7 +19446,7 @@ __metadata:
     "@ngxmc/datetime-picker": "npm:20.1.0"
     "@pact-foundation/pact": "npm:^9.2.0"
     "@pact-foundation/pact-node": "npm:^10.9.7"
-    "@playwright/test": "npm:1.64.1"
+    "@playwright/test": "npm:1.66.0"
     "@rxweb/reactive-form-validators": "npm:13.0.1"
     "@types/chai": "npm:^4.1.7"
     "@types/chai-as-promised": "npm:^7.1.2"
@@ -19516,7 +19516,7 @@ __metadata:
     otp: "npm:^0.1.3"
     p-iteration: "npm:^1.1.8"
     pegjs: "npm:^0.10.0"
-    playwright-core: "npm:1.64.1"
+    playwright-core: "npm:1.66.0"
     prettier: "npm:^3.8.0"
     redis: "npm:^6.1.0"
     rpx-xui-translation: "npm:1.2.19"

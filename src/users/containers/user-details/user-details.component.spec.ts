@@ -181,7 +181,10 @@ describe('User Details Component', () => {
       activeRoute.snapshot.params = { userId: 'user-123' };
       setupStores({ user: caseManager });
       component.ngOnInit();
-      expect(userStoreSpyObject.dispatch).toHaveBeenCalledWith(new fromStore.CheckUserListLoaded());
+      expect(userStoreSpyObject.dispatch).toHaveBeenCalledWith(jasmine.objectContaining({
+        type: fromStore.CHECK_USER_LIST_LOADED,
+        payload: jasmine.objectContaining({ currentTime: jasmine.any(Number) })
+      }));
       expect(userStoreSpyObject.dispatch).toHaveBeenCalledWith(new fromStore.LoadUserDetails('user-123'));
       expect(component.userId).toBe('user-123');
     });

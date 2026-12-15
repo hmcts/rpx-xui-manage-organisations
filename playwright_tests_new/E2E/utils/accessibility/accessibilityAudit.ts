@@ -1,3 +1,4 @@
+import { attachAtceCoverage } from './atceCoverage';
 import type { Page, TestInfo } from '@playwright/test';
 import { attachAccessibilityEvidence, runAxeAudit } from './axeEvidence';
 import {
@@ -13,6 +14,7 @@ import {
   collectScreenReaderLikeAccessibilityViolations
 } from './screenReaderLikeAccessibility';
 import { attachWaveLikeAccessibilityEvidence, collectWaveLikeAccessibilityViolations } from './waveLikeAccessibility';
+import { collectNonColourCueViolations } from './nonColourCueAccessibility';
 
 export type AccessibilityEngine = 'axe' | 'wave-like' | 'screen-reader';
 
@@ -25,7 +27,7 @@ export interface AccessibilityAuditOptions {
 }
 
 type EngineOutcome = {
-  engine: AccessibilityEngine;
+  engine: AccessibilityEngine | 'non-colour-cues';
   status: 'passed' | 'issues-found' | 'error';
   issueCount: number;
   knownIssueCount?: number;
@@ -94,9 +96,28 @@ export function isAccessibilityStrictMode(): boolean {
 }
 
 export async function auditAccessibilityPage(page: Page, testInfo: TestInfo, options: AccessibilityAuditOptions): Promise<void> {
-  const engines = resolveAccessibilityEngines(options.defaultEngines);
+  const engines = [...new Set([...resolveAccessibilityEngines(options.defaultEngines), ...options.defaultEngines])];
   const strict = options.strict ?? isAccessibilityStrictMode();
   const outcomes: EngineOutcome[] = [];
+  try {
+    const violations = await collectNonColourCueViolations(page);
+    if (violations.length > 0) {
+      await testInfo.attach('non-colour-cue-accessibility.json', {
+        body: JSON.stringify(violations, null, 2),
+        contentType: 'application/json'
+      });
+    }
+    outcomes.push({
+      engine: 'non-colour-cues',
+      status: violations.length > 0 ? 'issues-found' : 'passed',
+      issueCount: violations.length,
+      unexpectedIssueCount: violations.length,
+      rules: violations.length > 0 ? ['visible-status-cue-without-text'] : [],
+      ...(violations.length > 0 ? { message: violations.join('; ') } : {})
+    });
+  } catch {
+    outcomes.push({ engine: 'non-colour-cues', status: 'error', issueCount: 0, rules: [] });
+  }
 
   for (const [engine, run] of [
     ['axe', runAxeEngine],
@@ -120,6 +141,8 @@ export async function auditAccessibilityPage(page: Page, testInfo: TestInfo, opt
     }
   }
 
+  await attachAtceCoverage(testInfo, `${options.feature} / ${options.pageState}`, outcomes);
+
   await attachAccessibilityAuditSummary(testInfo, {
     feature: options.feature,
     pageState: options.pageState,
@@ -135,9 +158,12 @@ export async function auditAccessibilityPage(page: Page, testInfo: TestInfo, opt
     outcomes
   });
 
-  const unexpectedIssues = outcomes.filter(
-    (outcome) => outcome.status === 'error' || (outcome.unexpectedIssueCount ?? outcome.issueCount) > 0
-  );
+  const failedEngines = outcomes.filter(({ status }) => status === 'error').map(({ engine }) => engine);
+  if (failedEngines.length > 0) {
+    throw new Error(`Accessibility audit incomplete for ${options.feature}: ${options.pageState}. Failed checks: ${failedEngines.join(', ')}.`);
+  }
+  testInfo.annotations?.push({ type: 'accessibility-state-audit', description: options.pageState });
+  const unexpectedIssues = outcomes.filter((outcome) => (outcome.unexpectedIssueCount ?? outcome.issueCount) > 0);
   if (unexpectedIssues.length > 0 && strict) {
     throw new Error(
       [

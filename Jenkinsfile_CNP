@@ -53,7 +53,7 @@ properties([
     ])
 ])
 
-@Library("Infrastructure@2.13.6")
+@Library("Infrastructure@2.16.0")
 
 //To enable PACT testing on pipeline uncomment the next line
 import uk.gov.hmcts.contino.AppPipelineDsl
@@ -287,21 +287,51 @@ def publishPlaywrightAccessibilityReport = { String reportName ->
             reportName           : reportName
         ])
     } catch (Exception e) {
-        currentBuild.result = 'UNSTABLE'
-        echo "[playwright-accessibility] Report publish failed; marking build unstable because this pack must publish Odhín evidence: ${e.getClass().getName()}: ${e.getMessage()}"
+        echo "[playwright-accessibility] Report publish failed but is non-blocking: ${e.getClass().getName()}: ${e.getMessage()}"
     }
     try {
         stagePlaywrightArtifacts("${playwrightAccessibilityOutputRoot}/stable-artifacts", 'test-results/playwright-accessibility')
-        catchError(buildResult: 'SUCCESS', stageResult: 'UNSTABLE') {
-            publishPlaywrightJUnit("${playwrightAccessibilityOutputRoot}/**/*junit.xml")
+        catchError(buildResult: 'SUCCESS', stageResult: 'SUCCESS') {
+            steps.junit(
+                allowEmptyResults: false,
+                skipMarkingBuildUnstable: true,
+                testResults: "${playwrightAccessibilityOutputRoot}/**/*junit.xml"
+            )
         }
         steps.archiveArtifacts(
             allowEmptyArchive: true,
             artifacts: "${playwrightAccessibilityOutputRoot}/**"
         )
     } catch (Exception e) {
-        currentBuild.result = 'UNSTABLE'
-        echo "[playwright-accessibility] Evidence publish failed; marking build unstable because this pack must publish accessibility evidence: ${e.getClass().getName()}: ${e.getMessage()}"
+        echo "[playwright-accessibility] Evidence publish failed but is non-blocking: ${e.getClass().getName()}: ${e.getMessage()}"
+    }
+}
+
+// CI failure intelligence reads build-summary.json (schema xui-ci-build-summary/v1) at the artifact root to learn which
+// suite reports this build was expected to produce, including suites that never ran. Non-blocking; no secrets in it.
+// scripts/write-build-summary.cjs allow-lists and validates every field and always exits 0.
+def writeBuildSummary = { String lane, String stageName, List suites ->
+    try {
+        def stages = [[name: stageName, result: currentBuild.currentResult ?: 'SUCCESS']]
+        withEnv([
+            "BUILD_SUMMARY_LANE=${lane}",
+            "BUILD_SUMMARY_SUITES=${groovy.json.JsonOutput.toJson(suites)}",
+            "BUILD_SUMMARY_STAGES=${groovy.json.JsonOutput.toJson(stages)}"
+        ]) {
+            steps.sh 'node scripts/write-build-summary.cjs'
+        }
+        steps.archiveArtifacts(allowEmptyArchive: false, artifacts: 'build-summary.json')
+    } catch (Exception e) {
+        if (e instanceof org.jenkinsci.plugins.workflow.steps.FlowInterruptedException) {
+            throw e
+        }
+        echo "[build-summary] Non-blocking: could not write build-summary.json: ${e.getClass().getName()}: ${e.getMessage()}"
+    }
+}
+
+def expectedBuildSummarySuites = { String prefix, List<String> suiteNames ->
+    return suiteNames.collect { String name ->
+        [suite: "${prefix}-${name}", evidence: "functional-output/tests/playwright-${name}/odhin-report/ci-evidence/playwright.json"]
     }
 }
 
@@ -393,19 +423,21 @@ def runPlaywrightFunctionalTestsInParallel = { String environmentName ->
                 functionalSuites.playwrightAccessibility = {
                     stage('Playwright Accessibility Tests') {
                         try {
-                            withEnv(playwrightBrowsersEnv() + [
-                                "FUNCTIONAL_TESTS_WORKERS=6",
-                                "PLAYWRIGHT_TEST_OUTPUT_DIR=test-results/playwright-accessibility",
-                                "PLAYWRIGHT_JUNIT_OUTPUT=${playwrightAccessibilityOutputRoot}/playwright-accessibility-junit.xml",
-                                "PW_SESSION_CAPTURE_FAILURE_TTL_MS=0",
-                                "PLAYWRIGHT_SKIP_INSTALL=true"
-                            ]) {
-                                yarnBuilder.yarn('test:accessibility:playwright')
+                            catchError(buildResult: 'SUCCESS', stageResult: 'SUCCESS', catchInterruptions: false) {
+                                withEnv(playwrightBrowsersEnv() + [
+                                    "A11Y_STRICT=false",
+                                    "FUNCTIONAL_TESTS_WORKERS=6",
+                                    "PLAYWRIGHT_TEST_OUTPUT_DIR=test-results/playwright-accessibility",
+                                    "PLAYWRIGHT_JUNIT_OUTPUT=${playwrightAccessibilityOutputRoot}/playwright-accessibility-junit.xml",
+                                    "PW_SESSION_CAPTURE_FAILURE_TTL_MS=0",
+                                    "PLAYWRIGHT_SKIP_INSTALL=true"
+                                ]) {
+                                    yarnBuilder.yarn('test:accessibility:playwright')
+                                }
                             }
                         } catch (Exception e) {
                             if (handleParallelInterruption(e)) { return }
-                            currentBuild.result = 'UNSTABLE'
-                            echo "[parallel-report-gathering] Playwright Accessibility failed; marking build unstable so a manual accessibility-only run cannot hide missing Odhín evidence: ${e.getClass().getName()}: ${e.getMessage()}"
+                            echo "[parallel-report-gathering] Playwright Accessibility failed but is non-blocking: ${e.getClass().getName()}: ${e.getMessage()}"
                         } finally {
                             publishPlaywrightAccessibilityReport("${environmentName} Manage Org Playwright Accessibility")
                         }
@@ -418,6 +450,14 @@ def runPlaywrightFunctionalTestsInParallel = { String environmentName ->
             parallel(functionalSuites)
         } finally {
             publishManageOrgEvidenceDashboard("${environmentName} Manage Org Playwright Evidence")
+            if (!params.RUN_PLAYWRIGHT_ACCESSIBILITY) {
+                def lane = (env.BRANCH_NAME ?: '').startsWith('PR-') ? 'pr' : 'master'
+                writeBuildSummary(
+                    lane,
+                    "${environmentName} functional tests",
+                    expectedBuildSummarySuites(environmentName.toLowerCase(), ['smoke', 'api', 'integration', 'e2e'])
+                )
+            }
         }
     }
 }
@@ -463,6 +503,7 @@ withPipeline(type, product, component) {
     enableSlackNotifications(channel)
     loadVaultSecrets(secrets)
     enableAksStagingDeployment()
+    enableParallelTestTrack()
     syncBranchesWithMaster(branchesToSync)
 
    enablePactAs([

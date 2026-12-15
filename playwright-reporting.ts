@@ -223,6 +223,11 @@ export const resolveReporters = (options: ReporterOptions, baseUrl: string, env:
       { outputFile: env.PLAYWRIGHT_JSON_OUTPUT ?? `${resolveOdhinOutputFolder(options, env)}/ci-evidence/playwright.json` },
     ]);
   }
+  // Test ledger: one line per test attempt, passes included, beside playwright.json. Always registered; it fails open.
+  reporters.push([
+    './playwright_tests_new/common/reporters/test-ledger.reporter.cjs',
+    { outputFolder: resolveOdhinOutputFolder(options, env), repository: 'rpx-xui-manage-organisations' },
+  ]);
   if (env.PW_ENABLE_PERFETTO !== 'false' && !reporters.some(([name]) => name === 'perfetto')) {
     // Perfetto must finish writing before Odhín enhances its report with timeline links.
     const odhinIndex = reporters.findIndex(([name]) => name.endsWith('/odhin-adaptive.reporter.cjs'));

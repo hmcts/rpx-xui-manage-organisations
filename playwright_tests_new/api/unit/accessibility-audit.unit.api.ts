@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import { isAccessibilityStrictMode, resolveAccessibilityEngines } from '../../E2E/utils/accessibility/accessibilityAudit';
+import { buildAtceCoverage } from '../../E2E/utils/accessibility/atceCoverage';
 
 const defaultEngines = ['axe', 'wave-like', 'screen-reader'] as const;
 const originalEnvironment = {
@@ -62,5 +63,19 @@ test.describe('accessibility audit configuration', { tag: '@svc-internal' }, () 
 
     process.env.A11Y_STRICT = 'false';
     expect(isAccessibilityStrictMode()).toBe(false);
+  });
+
+  test('does not report a scanner check as passed when no matching result proves it ran', () => {
+    const coverage = buildAtceCoverage(
+      [{ engine: 'axe', status: 'passed', rules: [] }],
+      []
+    );
+
+    expect(coverage.find(({ criterion }) => criterion === 'ATCE-6')?.checks).toEqual([
+      { name: 'Text contrast scan', status: 'needs-manual', rules: [] }
+    ]);
+    expect(coverage.find(({ criterion }) => criterion === 'ATCE-6')?.manual[0]).toContain(
+      'Manually verify text contrast when automated evidence is unavailable.'
+    );
   });
 });

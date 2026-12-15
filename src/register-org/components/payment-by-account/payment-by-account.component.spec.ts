@@ -11,6 +11,7 @@ import { RegistrationData } from '../../models/registration-data.model';
 import { PaymentByAccountComponent } from './payment-by-account.component';
 import { buildMockStoreProviders } from '../../testing/mock-store-state';
 import { mockEnvironmentConfig } from '../../../shared/services/environment.service.spec';
+import { SharedModule } from '../../../shared/shared.module';
 
 describe('PaymentByAccountComponent', () => {
   let component: PaymentByAccountComponent;
@@ -41,7 +42,7 @@ describe('PaymentByAccountComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [PaymentByAccountComponent],
-      imports: [RouterTestingModule, ReactiveFormsModule, ExuiCommonLibModule],
+      imports: [SharedModule, RouterTestingModule, ReactiveFormsModule, ExuiCommonLibModule],
       providers: [
         EnvironmentService,
         { provide: ENVIRONMENT_CONFIG, useValue: mockEnvironmentConfig },

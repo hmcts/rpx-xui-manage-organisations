@@ -1,8 +1,13 @@
 
-import { AfterViewInit, Component, Inject, Input, OnChanges, SimpleChanges, DOCUMENT,
+import { AfterViewChecked, Component, Inject, Input, DOCUMENT,
   ChangeDetectionStrategy
 } from '@angular/core';
 import { buildIdOrIndexKey } from '../../utils/track-by.util';
+
+interface ErrorSummaryMessage {
+  id?: string;
+  message: string | string[];
+}
 
 /*
   Error Summary component
@@ -16,38 +21,46 @@ import { buildIdOrIndexKey } from '../../utils/track-by.util';
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
-export class HmctsErrorSummaryComponent implements AfterViewInit, OnChanges {
-  @Input() public set errorMessages(value: object[]) {
-    this.messages = value;
+export class HmctsErrorSummaryComponent implements AfterViewChecked {
+  @Input() public set errorMessages(value: ErrorSummaryMessage[]) {
+    this.messages = (value ?? []).flatMap((error) => {
+      const message = error.message?.toString();
+      return message?.trim() ? [{ ...error, message }] : [];
+    });
+    this.focusSummary = this.messages.length > 0;
   }
 
   @Input() public header: string;
   @Input() public showWarningMessage: boolean;
 
-  public messages: object[];
+  public messages: { id?: string; message: string }[] = [];
+  private focusSummary = false;
 
-  constructor(@Inject(DOCUMENT) private readonly document) {}
+  constructor(@Inject(DOCUMENT) private readonly document: Document) {}
 
-  public ngAfterViewInit(): void {
-    this.scrollTo('errorSummary');
-  }
-
-  public ngOnChanges(changes: SimpleChanges): void {
-    if (changes.errorMessages) {
-      this.scrollTo('errorSummary');
+  public ngAfterViewChecked(): void {
+    if (this.focusSummary) {
+      this.focusSummary = false;
+      if (!this.showWarningMessage) {
+        this.document.getElementById('errorSummary')?.focus();
+      }
     }
   }
 
-  public scrollTo(selector: string): void {
-    if (this.document.querySelector(`#${selector}`)) {
-      const el = this.document.querySelector(`#${selector}`);
-
-      el.focus();
-    }
+  public focusError(event: MouseEvent, id: string): void {
+    event.preventDefault();
+    const target = this.document.getElementById(id);
+    const control = target?.querySelector<HTMLElement>('input:not(:disabled), select:not(:disabled), textarea:not(:disabled)');
+    (control ?? target)?.focus();
   }
 
-  public hasElement(selector: string): boolean {
-    return this.document.querySelector(`#${selector}`);
+  public hasElement(id: string): boolean {
+    return !!id && !!this.document.getElementById(id);
+  }
+
+  public errorLink(id: string): string {
+    const { pathname, search } = this.document.location;
+    return `${pathname}${search}#${encodeURIComponent(id)}`;
   }
 
   // Stable identity for messages; prefer explicit id, fallback to message text or index (index passed from template)

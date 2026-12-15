@@ -10,6 +10,7 @@ import { RegistrationData } from '../../models/registration-data.model';
 import { DocumentExchangeReferenceDetailsComponent } from './document-exchange-reference-details.component';
 import { buildMockStoreProviders } from '../../testing/mock-store-state';
 // provideHttpClient imported above
+import { SharedModule } from '../../../shared/shared.module';
 
 describe('DocumentExchangeReferenceComponent', () => {
   let component: DocumentExchangeReferenceDetailsComponent;
@@ -38,7 +39,7 @@ describe('DocumentExchangeReferenceComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [DocumentExchangeReferenceDetailsComponent],
-      imports: [RouterTestingModule, ReactiveFormsModule, ExuiCommonLibModule],
+      imports: [SharedModule, RouterTestingModule, ReactiveFormsModule, ExuiCommonLibModule],
       providers: [provideHttpClient(withXhr(), withInterceptorsFromDi()), provideHttpClientTesting(), ...buildMockStoreProviders()]
     })
       .compileComponents();

@@ -15,7 +15,7 @@
         >{{ headerTitle?.name }}</a
       >
     } @else {
-      <div class="hmcts-header__logo remove-wrapping">
+      <div class="hmcts-header__logo hmcts-header__logo--unbranded">
         <a class="hmcts-header__link" [routerLink]="'/'" [attr.aria-label]="headerTitle?.name">{{ headerTitle?.name }}</a>
       </div>
     }

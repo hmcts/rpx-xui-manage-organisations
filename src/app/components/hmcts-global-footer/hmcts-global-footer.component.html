@@ -29,7 +29,8 @@
         <ul class="hmcts-footer__list hmcts-footer__list--inline">
           @for (item of navigation.items; track trackByFooterNavItem($index, item)) {
             <li class="hmcts-footer__list-item">
-              <a class="govuk-footer__link" [routerLink]="item.href" [target]="item.target">{{item.text}}</a>
+              <a class="govuk-footer__link" [routerLink]="item.href" [target]="item.target"
+                [attr.aria-description]="item.target === '_blank' ? 'Opens in a new tab' : null">{{item.text}}</a>
             </li>
           }
         </ul>

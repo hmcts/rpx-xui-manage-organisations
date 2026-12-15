@@ -115,7 +115,7 @@ export class OrganisationServicesAccessComponent extends RegisterComponent imple
     this.otherServicesError = null;
     if (!this.selectedServices.length && !this.showOtherServicesInput) {
       this.validationErrors.push({
-        id: this.services[0].value,
+        id: this.services[0].key,
         message: OrganisationServicesMessage.NO_ORG_SERVICES
       });
       this.noServicesError = OrganisationServicesMessage.NO_ORG_SERVICES;

@@ -74,13 +74,11 @@ export class IndividualRegisteredWithRegulatorComponent extends RegisterComponen
   }
 
   private isFormValid(): boolean {
-    if (this.registeredWithRegulatorFormGroup.invalid) {
-      this.validationErrors.push({
-        id: 'registered-with-regulator-yes',
-        message: 'Please select an option'
-      });
-      return false;
-    }
-    return true;
+    const valid = this.registeredWithRegulatorFormGroup.valid;
+    this.validationErrors = valid ? [] : [{
+      id: 'registered-with-regulator-yes',
+      message: 'Please select an option'
+    }];
+    return valid;
   }
 }

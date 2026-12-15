@@ -9,6 +9,7 @@ import { ContactDetailsErrorMessage } from '../../models/contact-details.enum';
 import { RegistrationData } from '../../models/registration-data.model';
 import { ContactDetailsComponent } from './contact-details.component';
 import { buildMockStoreProviders } from '../../testing/mock-store-state';
+import { SharedModule } from '../../../shared/shared.module';
 
 describe('ContactDetailsComponent', () => {
   let component: ContactDetailsComponent;
@@ -42,6 +43,7 @@ describe('ContactDetailsComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [ContactDetailsComponent],
       imports: [
+        SharedModule,
         RouterTestingModule,
         ReactiveFormsModule,
         ExuiCommonLibModule

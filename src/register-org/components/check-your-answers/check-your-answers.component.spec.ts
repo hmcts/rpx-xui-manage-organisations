@@ -101,20 +101,46 @@ describe('CheckYourAnswersComponent', () => {
     component.cyaFormGroup.get('confirmTermsAndConditions').setValue(true);
     component.onSubmitData();
     expect(component.validationErrors).toEqual([{ id: 'confirm-terms-and-conditions', message: 'Sorry, there is a problem with the service. Try again later' }]);
+    expect(component.submissionStarted).toBeFalse();
   });
 
-  it('should log a navigation error after a successful registration', async () => {
+  it('should show a confirmation error and prevent resubmission when navigation rejects', async () => {
     const error = new Error('Navigation failed');
     navigate.and.rejectWith(error);
+    const postRegistration = spyOn(registerOrgService, 'postRegistration').and.returnValue(of({ organisationIdentifier: 'ORG123' }));
+    component.cyaFormGroup.get('confirmTermsAndConditions').setValue(true);
+    const message = 'Your registration was submitted, but we could not open the confirmation page.';
+
+    component.onSubmitData();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(navigate).toHaveBeenCalledWith(['register-org-new', 'registration-submitted']);
+    expect(mockLoggerService.error).toHaveBeenCalledWith(`Failed to open the registration confirmation page: ${error}`);
+    expect(component.validationErrors).toEqual([{
+      id: 'confirm-terms-and-conditions',
+      message
+    }]);
+    expect(fixture.nativeElement.querySelector('#errorSummary').textContent).toContain(message);
+    expect(fixture.nativeElement.querySelector('button[type="submit"]').disabled).toBeTrue();
+
+    component.onSubmitData();
+    expect(postRegistration).toHaveBeenCalledTimes(1);
+  });
+
+  it('should show a confirmation error and keep submission disabled when navigation is cancelled', async () => {
+    navigate.and.resolveTo(false);
     spyOn(registerOrgService, 'postRegistration').and.returnValue(of({ organisationIdentifier: 'ORG123' }));
     component.cyaFormGroup.get('confirmTermsAndConditions').setValue(true);
 
     component.onSubmitData();
     await fixture.whenStable();
 
-    expect(navigate).toHaveBeenCalledWith(['register-org-new', 'registration-submitted']);
-    expect(mockLoggerService.error).toHaveBeenCalledWith(`Failed to open the registration confirmation page: ${error}`);
-    expect(component.validationErrors).toEqual([]);
+    expect(component.validationErrors).toEqual([{
+      id: 'confirm-terms-and-conditions',
+      message: 'Your registration was submitted, but we could not open the confirmation page.'
+    }]);
+    expect(component.submissionStarted).toBeTrue();
   });
 
   it('should back link navigate to the individual registered with the regulator details page', () => {

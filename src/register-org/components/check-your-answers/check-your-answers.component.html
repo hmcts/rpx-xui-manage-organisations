@@ -282,7 +282,7 @@
           </label>
         </div>
         <div class="govuk-button-group govuk-!-margin-top-6">
-          <button class="govuk-button govuk-button--primary" (click)="onSubmitData()" type="submit">Confirm and submit</button>
+          <button class="govuk-button govuk-button--primary" (click)="onSubmitData()" [disabled]="submissionStarted" type="submit">Confirm and submit</button>
           <button class="govuk-js-link" (click)="onCancel()">Cancel</button>
         </div>
       </form>

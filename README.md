@@ -104,6 +104,8 @@ The frontend uses Angular and Material/CDK 22.3, NgRx 22, and TypeScript 6.0. Us
 
 The Angular 22 integration currently uses these HMCTS prereleases: `@hmcts/ccd-case-ui-toolkit@7.4.28-angular-22.1`, `@hmcts/rpx-xui-common-lib@3.2.30-angular-22`, `@hmcts/media-viewer@4.2.50-upgrade-angular-22.0`, and `rpx-xui-translation@1.2.20-angular-22-upgrade`. The toolkit now declares the installed Zone.js 0.16.3, and its media viewer requires the same translation prerelease as the application. Some upstream peer declarations remain inconsistent: the payment component and datetime picker still declare older Angular versions. Yarn reports these warnings; the application keeps one Angular 22 and Zone.js 0.16 dependency tree.
 
+The common library declares a narrower Zone.js peer range (`~0.16.2`) than Angular (`~0.16.0` for the 0.16 series). Both ranges accept the locked version (`0.16.3`), and Yarn marks this peer requirement as satisfied.
+
 The additional dependencies below provide required peers declared by the published libraries:
 
 | Dependency | Upstream requirement |

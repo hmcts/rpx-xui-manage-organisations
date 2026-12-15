@@ -24,6 +24,7 @@ export class CheckYourAnswersComponent extends RegisterComponent implements OnIn
   public regulatoryType = RegulatoryType;
   public services: string[] = [];
   public validationErrors: { id: string; message: string }[] = [];
+  public submissionStarted = false;
   public readonly errorMessage = 'Please select checkbox to confirm you have read and understood the terms and conditions';
   public readonly apiErrorMessage = 'Sorry, there is a problem with the service. Try again later';
 
@@ -67,33 +68,35 @@ export class CheckYourAnswersComponent extends RegisterComponent implements OnIn
   }
 
   public onSubmitData(): void {
-    if (this.validateForm()) {
-      this.registerOrgService.postRegistration().subscribe({
-        next: (response) => {
-          this.loggerService.info(`New Organisation Submitted: ${response?.organisationIdentifier}`);
-
-          this.router.navigate([this.registerOrgService.REGISTER_ORG_NEW_ROUTE, 'registration-submitted'])
-            .catch((error: unknown) => {
-              this.loggerService.error(`Failed to open the registration confirmation page: ${String(error)}`);
-            });
-        },
-        error: (errorResponse) => {
-          const returnedError = {
-            id: 'confirm-terms-and-conditions',
-            message: this.apiErrorMessage
-          };
-
-          if (errorResponse?.status === 400 && errorResponse.error?.errorDescription) {
-            returnedError.message = errorResponse.error.errorDescription;
-          }
-
-          this.validationErrors.push(returnedError);
-          this.mainContentElement.nativeElement.scrollIntoView({
-            behavior: 'smooth'
-          });
-        }
-      });
+    if (this.submissionStarted || !this.validateForm()) {
+      return;
     }
+
+    this.submissionStarted = true;
+    this.registerOrgService.postRegistration().subscribe({
+      next: async (response) => {
+        this.loggerService.info(`New Organisation Submitted: ${response?.organisationIdentifier}`);
+
+        try {
+          const navigated = await this.router.navigate([this.registerOrgService.REGISTER_ORG_NEW_ROUTE, 'registration-submitted']);
+          if (navigated) {
+            return;
+          }
+          this.loggerService.error('Navigation to the registration confirmation page was cancelled');
+        } catch (error) {
+          this.loggerService.error(`Failed to open the registration confirmation page: ${String(error)}`);
+        }
+
+        this.showSubmissionError('Your registration was submitted, but we could not open the confirmation page.');
+      },
+      error: (errorResponse) => {
+        this.submissionStarted = false;
+        const message = errorResponse?.status === 400 && errorResponse.error?.errorDescription
+          ? errorResponse.error.errorDescription
+          : this.apiErrorMessage;
+        this.showSubmissionError(message);
+      }
+    });
   }
 
   public getOrganisationType(organisationType: string): string {
@@ -103,6 +106,11 @@ export class CheckYourAnswersComponent extends RegisterComponent implements OnIn
 
   public onCancel(): void {
     this.cancelRegistrationJourney();
+  }
+
+  private showSubmissionError(message: string): void {
+    this.validationErrors = [{ id: 'confirm-terms-and-conditions', message }];
+    this.mainContentElement.nativeElement.scrollIntoView({ behavior: 'smooth' });
   }
 
   private validateForm(): boolean {

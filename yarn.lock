@@ -3258,9 +3258,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@hmcts/ccd-case-ui-toolkit@npm:7.4.29":
-  version: 7.4.29
-  resolution: "@hmcts/ccd-case-ui-toolkit@npm:7.4.29"
+"@hmcts/ccd-case-ui-toolkit@npm:7.4.34":
+  version: 7.4.34
+  resolution: "@hmcts/ccd-case-ui-toolkit@npm:7.4.34"
   dependencies:
     "@edium/fsm": "npm:^3.0.2"
     "@hmcts/ccpay-web-component": "npm:6.5.28"
@@ -3307,7 +3307,7 @@ __metadata:
     rxjs-compat: ^6.6.7
     underscore: ^1.9.1
     zone.js: ^0.15.1
-  checksum: 10/12afc52b86ad5d3e5f7bb8e4ca40ee13a0c45ac86e490682dd552bcddb524417e47cb39cf9eaf8376263fc59c7f6fdeae489040947e73b59aba5cc85b2d7c551
+  checksum: 10/8459033351c1f58f7a8fe0d6fdd8345c09b565a75c01be7b048b8c04d138e3017ae61263fb1ba3a2226dfec745b59352ea4f5c55132221345ab1756d048d7a1b
   languageName: node
   linkType: hard
 
@@ -19427,7 +19427,7 @@ __metadata:
     "@edium/fsm": "npm:^3.0.2"
     "@eslint/eslintrc": "npm:^3.3.7"
     "@eslint/js": "npm:^9.39.5"
-    "@hmcts/ccd-case-ui-toolkit": "npm:7.4.29"
+    "@hmcts/ccd-case-ui-toolkit": "npm:7.4.34"
     "@hmcts/ccpay-web-component": "npm:6.5.28"
     "@hmcts/frontend": "npm:0.0.50-alpha"
     "@hmcts/media-viewer": "npm:4.2.50"

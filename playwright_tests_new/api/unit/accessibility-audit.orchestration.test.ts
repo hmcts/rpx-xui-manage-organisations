@@ -10,6 +10,7 @@ import * as axe from '../../E2E/utils/accessibility/axeEvidence';
 import * as wave from '../../E2E/utils/accessibility/waveLikeAccessibility';
 import * as reader from '../../E2E/utils/accessibility/screenReaderLikeAccessibility';
 import * as publisher from '../../E2E/utils/accessibility/accessibilityEvidencePublisher';
+import * as cues from '../../E2E/utils/accessibility/nonColourCueAccessibility';
 
 const enhancer = createRequire(__filename)('../../common/reporters/odhin-report-enhancer.cjs');
 
@@ -43,6 +44,7 @@ describe('accessibility audit engine failures', () => {
     sinon.stub(wave, 'attachWaveLikeAccessibilityEvidence').resolves();
     sinon.stub(reader, 'collectScreenReaderLikeAccessibilityViolations').resolves({ violations: [] } as never);
     sinon.stub(reader, 'attachScreenReaderLikeAccessibilityEvidence').resolves();
+    sinon.stub(cues, 'collectNonColourCueViolations').resolves([]);
   });
 
   afterEach(async () => {
@@ -66,24 +68,20 @@ describe('accessibility audit engine failures', () => {
           throw thrown;
         });
         const operation = auditAccessibilityPage(page, info, { ...options, strict });
-        if (strict) {
-          await assert.rejects(operation, (error: Error) => {
-            assert.match(error.message, /Accessibility issue\(s\)/);
-            assert.ok(!error.message.includes(secret));
-            assert.ok(attachments['test-audit-page-summary.html']);
-            return true;
-          });
-        } else {
-          await operation;
-        }
+        await assert.rejects(operation, (error: Error) => {
+          assert.match(error.message, /Accessibility audit incomplete/);
+          assert.ok(!error.message.includes(secret));
+          assert.ok(attachments['test-audit-page-summary.html']);
+          return true;
+        });
         collectors.forEach((collector) => sinon.assert.calledOnce(collector as sinon.SinonStub));
         sinon.assert.callOrder(...collectors as sinon.SinonStub[]);
         const outcomes = JSON.parse(attachments['accessibility-audit-summary.json']).outcomes;
-        assert.deepEqual(outcomes[index], {
+        assert.deepEqual(outcomes.find((outcome: { engine: string }) => outcome.engine === engine), {
           engine, status: 'error', issueCount: 0, unexpectedIssueCount: 0,
           rules: [], message: `${engine} accessibility audit or evidence collection failed.`
         });
-        assert.equal(outcomes.filter((outcome: { status: string }) => outcome.status === 'passed').length, 2);
+        assert.equal(outcomes.filter((outcome: { status: string }) => outcome.status === 'passed').length, 3);
         const manifest = JSON.parse(await readFile(path.join(directory, 'manifest.json'), 'utf8'));
         assert.equal(manifest[0].status, 'error');
         assert.equal(manifest[0].violationCount, 0);
@@ -102,10 +100,10 @@ describe('accessibility audit engine failures', () => {
 
   it('captures an engine evidence rejection and still runs the following engine', async () => {
     (wave.attachWaveLikeAccessibilityEvidence as sinon.SinonStub).rejects(new Error(secret));
-    await auditAccessibilityPage(page, info, options);
+    await assert.rejects(auditAccessibilityPage(page, info, options), /Accessibility audit incomplete/);
     const outcomes = JSON.parse(attachments['accessibility-audit-summary.json']).outcomes;
-    assert.equal(outcomes[1].status, 'error');
-    assert.equal(outcomes[2].status, 'passed');
+    assert.equal(outcomes.find((outcome: { engine: string }) => outcome.engine === 'wave-like').status, 'error');
+    assert.equal(outcomes.find((outcome: { engine: string }) => outcome.engine === 'screen-reader').status, 'passed');
   });
 
   it('keeps a clean strict audit passing', async () => {
@@ -138,9 +136,9 @@ describe('accessibility audit engine failures', () => {
     for (const collector of [axe.runAxeAudit, wave.collectWaveLikeAccessibilityViolations, reader.collectScreenReaderLikeAccessibilityViolations]) {
       (collector as sinon.SinonStub).rejects(new Error(secret));
     }
-    await assert.rejects(auditAccessibilityPage(page, info, { ...options, strict: true }), /Accessibility issue\(s\)/);
+    await assert.rejects(auditAccessibilityPage(page, info, { ...options, strict: true }), /Accessibility audit incomplete/);
     const outcomes = JSON.parse(attachments['accessibility-audit-summary.json']).outcomes;
-    assert.deepEqual(outcomes.map((outcome: { status: string }) => outcome.status), ['error', 'error', 'error']);
+    assert.equal(outcomes.filter((outcome: { status: string }) => outcome.status === 'error').length, 3);
     const manifest = JSON.parse(await readFile(path.join(directory, 'manifest.json'), 'utf8'));
     assert.equal(manifest[0].status, 'error');
   });

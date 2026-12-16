@@ -62,7 +62,8 @@ test.describe('playwright reporting configuration', () => {
       'html',
       'perfetto',
       './playwright_tests_new/common/reporters/odhin-adaptive.reporter.cjs',
-      'junit'
+      'junit',
+      './playwright_tests_new/common/reporters/test-ledger.reporter.cjs'
     ]);
   });
 

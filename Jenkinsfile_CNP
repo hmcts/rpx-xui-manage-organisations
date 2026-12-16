@@ -336,6 +336,9 @@ def expectedBuildSummarySuites = { String prefix, List<String> suiteNames ->
 }
 
 def runPlaywrightFunctionalTestsInParallel = { String environmentName ->
+    def runAccessibility = params.RUN_PLAYWRIGHT_ACCESSIBILITY == true &&
+        !currentBuild.getBuildCauses('hudson.model.Cause\$UserIdCause').isEmpty() &&
+        currentBuild.getBuildCauses('org.jenkinsci.plugins.workflow.cps.replay.ReplayCause').isEmpty()
     stage("${environmentName} Functional Tests (Parallel)") {
         try {
             def functionalSuites = [
@@ -418,7 +421,7 @@ def runPlaywrightFunctionalTestsInParallel = { String environmentName ->
                 }
             ]
 
-            if (params.RUN_PLAYWRIGHT_ACCESSIBILITY) {
+            if (runAccessibility) {
                 functionalSuites = [failFast: false]
                 functionalSuites.playwrightAccessibility = {
                     stage('Playwright Accessibility Tests') {
@@ -450,7 +453,7 @@ def runPlaywrightFunctionalTestsInParallel = { String environmentName ->
             parallel(functionalSuites)
         } finally {
             publishManageOrgEvidenceDashboard("${environmentName} Manage Org Playwright Evidence")
-            if (!params.RUN_PLAYWRIGHT_ACCESSIBILITY) {
+            if (!runAccessibility) {
                 def lane = (env.BRANCH_NAME ?: '').startsWith('PR-') ? 'pr' : 'master'
                 writeBuildSummary(
                     lane,

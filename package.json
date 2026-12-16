@@ -96,7 +96,7 @@
     "@angular/platform-browser-dynamic": "20.3.35",
     "@angular/router": "20.3.35",
     "@edium/fsm": "^3.0.2",
-    "@hmcts/ccd-case-ui-toolkit": "7.4.29",
+    "@hmcts/ccd-case-ui-toolkit": "7.4.34",
     "@hmcts/ccpay-web-component": "6.5.28",
     "@hmcts/frontend": "0.0.50-alpha",
     "@hmcts/media-viewer": "4.2.50",
@@ -151,7 +151,7 @@
     "rx-polling-hmcts": "1.1.1",
     "rxjs": "^7.8.2",
     "session-file-store": "^1.5.0",
-    "zone.js": "0.16.3"
+    "zone.js": "0.16.4"
   },
   "devDependencies": {
     "@angular-devkit/build-angular": "^20.3.42",

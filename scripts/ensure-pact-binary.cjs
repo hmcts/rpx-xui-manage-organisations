@@ -2,24 +2,29 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-function isExecutable(binaryPath) {
+function mockServiceName(platform) {
+  return platform === 'win32' ? 'pact-mock-service.bat' : 'pact-mock-service';
+}
+
+function isUsableBinary(binaryPath) {
   try {
     if (!fs.statSync(binaryPath).isFile()) {
       return false;
     }
     fs.accessSync(binaryPath, fs.constants.X_OK);
-    return true;
+    const result = spawnSync(binaryPath, ['version'], { shell: process.platform === 'win32', stdio: 'ignore', timeout: 5000 });
+    return result.status === 0;
   } catch {
     return false;
   }
 }
 
 function ensurePactBinary({ binaryPath, archivePath, extractedPath, install }) {
-  if (isExecutable(binaryPath)) {
+  if (isUsableBinary(binaryPath)) {
     return;
   }
 
-  console.warn(`Pact mock service is missing at ${binaryPath}; repairing its standalone install.`);
+  console.warn(`Pact mock service is unavailable at ${binaryPath}; repairing its standalone install.`);
   fs.rmSync(archivePath, { force: true });
   fs.rmSync(extractedPath, { force: true, recursive: true });
 
@@ -27,8 +32,8 @@ function ensurePactBinary({ binaryPath, archivePath, extractedPath, install }) {
   if (installResult.status !== 0) {
     throw new Error(`Pact standalone installer failed with status ${installResult.status ?? 'unknown'}.`);
   }
-  if (!isExecutable(binaryPath)) {
-    throw new Error(`Pact standalone installer completed but did not create an executable at ${binaryPath}.`);
+  if (!isUsableBinary(binaryPath)) {
+    throw new Error(`Pact standalone installer completed but did not create a usable launcher at ${binaryPath}.`);
   }
 }
 
@@ -39,7 +44,7 @@ function ensureInstalledPactBinary() {
   const installer = require(installPath);
   const entry = installer.getBinaryEntry(process.platform, process.arch);
   const standaloneDir = path.dirname(installPath);
-  const executable = process.platform === 'win32' ? 'pact-mock-service.exe' : 'pact-mock-service';
+  const executable = mockServiceName(process.platform);
   const binaryPath = path.join(standaloneDir, entry.folderName, 'pact', 'bin', executable);
   const archivePath = path.join(standaloneDir, entry.binary);
   const extractedPath = path.join(standaloneDir, entry.folderName);
@@ -61,4 +66,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { ensurePactBinary };
+module.exports = { ensurePactBinary, mockServiceName };

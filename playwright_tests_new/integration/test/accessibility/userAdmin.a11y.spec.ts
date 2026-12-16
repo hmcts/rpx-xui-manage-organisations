@@ -26,6 +26,15 @@ test.describe('User administration accessibility', {
     await expect(userAdminPage.validationSummaryError(errorMessage)).toBeVisible();
     await expect(page.locator('#errorSummary')).toBeFocused();
     await expect(page.getByRole('group', { name: 'What user Permissions would you like to approve?' })).toBeVisible();
+    await page.setViewportSize({ width: 320, height: 800 });
+    const viewportWidth = await page.evaluate(() => window.innerWidth);
+    const documentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect.soft(documentWidth, 'The page should reflow without horizontal scrolling at 320 CSS pixels').toBeLessThanOrEqual(
+      viewportWidth
+    );
+    await page.keyboard.press('Tab');
+    expect.soft(await page.evaluate(() => document.activeElement !== document.body)).toBe(true);
+    await expect.soft(page.locator(':focus')).toBeVisible();
     await auditAccessibilityPage(page, testInfo, {
       defaultEngines: accessibilityEngines,
       feature: 'User administration',
@@ -42,11 +51,22 @@ test.describe('User administration accessibility', {
 
     await userAdminPage.openUsers();
     await userAdminPage.openUserDetails(userAdminActiveUser.email);
-    await userAdminPage.openSuspendConfirmation();
+    await userAdminPage.suspendAccountButton.focus();
+    await page.keyboard.press('Enter');
+    await expect(userAdminPage.suspendAccountHeading).toBeVisible();
 
     await expect(userAdminPage.suspendAccountHeading).toBeVisible();
     await expect(page.getByText('If you suspend this user’s account, they’ll no longer be able to access MyHMCTS services.', { exact: false })).toBeVisible();
     await expect(userAdminPage.suspendAccountButton).toBeEnabled();
+    await page.setViewportSize({ width: 320, height: 800 });
+    const viewportWidth = await page.evaluate(() => window.innerWidth);
+    const documentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect.soft(documentWidth, 'The page should reflow without horizontal scrolling at 320 CSS pixels').toBeLessThanOrEqual(
+      viewportWidth
+    );
+    await page.keyboard.press('Tab');
+    expect.soft(await page.evaluate(() => document.activeElement !== document.body)).toBe(true);
+    await expect.soft(page.locator(':focus')).toBeVisible();
     await auditAccessibilityPage(page, testInfo, {
       defaultEngines: accessibilityEngines,
       feature: 'User administration',

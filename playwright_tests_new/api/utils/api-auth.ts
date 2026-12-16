@@ -4,6 +4,7 @@ import { dirname } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { IdamPage } from '../../E2E/page-objects/pages/idam.po';
 import { OrganisationPage } from '../../E2E/page-objects/pages/organisation.po';
+import { recordServiceFailure } from '../../common/analytics/serviceFailure';
 import { captureSessionOnce, publishSessionState, resolveSessionStatePath } from '../../common/sessionState';
 
 export type ManageOrgUserRole = 'base' | 'roo';
@@ -133,6 +134,9 @@ const waitForAuthenticatedApiSession = async (context: BrowserContext): Promise<
       return;
     }
     await delay(1000);
+  }
+  if (lastStatus >= 400) {
+    recordServiceFailure({ url: '/api/organisation/v1', method: 'GET', status: lastStatus });
   }
   throw new Error(`Authenticated API session was not ready after login. Last status: ${lastStatus}`);
 };

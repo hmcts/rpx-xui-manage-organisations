@@ -62,4 +62,14 @@ describe('HmctsGlobalFooterComponent', () => {
 
     expect(fixture.nativeElement.textContent).not.toContain('Logged in as:');
   });
+
+  it('should display the Site map footer link', () => {
+    fixture.detectChanges();
+    const siteMapLink = Array.from<HTMLAnchorElement>(
+      fixture.nativeElement.querySelectorAll('.govuk-footer__link')
+    ).find((link) => link.textContent.trim() === 'Site map');
+
+    expect(siteMapLink).toBeDefined();
+    expect(siteMapLink?.getAttribute('href')).toBe('/sitemap');
+  });
 });

@@ -45,3 +45,24 @@ test('filters rules and opens matching evidence with keyboard focus', { tag: '@s
   await expect(page.locator('#odhin-a11y-evidence-0')).toHaveAttribute('open', '');
   await expect(page.locator('#odhin-a11y-evidence-0 summary')).toBeFocused();
 });
+
+test('opens and closes test details without a global Bootstrap object', { tag: '@svc-internal' }, async ({ page }) => {
+  const report = native.replace(
+    '<section id="TabDashboard"></section>',
+    '<div id="TabDashboard"><div class="container-fluid"><div class="row"></div></div></div>'
+  ).replace(
+    '</body>',
+    '<div id="TabTests" class="main-tabcontent"><table id="test-list-table"><tbody><tr class="test-row-result" data-bs-toggle="modal" data-bs-target="#test-detail"><td>Example test</td></tr></tbody></table></div><div class="modal fade" id="test-detail" style="display: none" aria-hidden="true"><div class="modal-content"><button type="button" data-bs-dismiss="modal">Close test details</button><p>Captured test evidence</p></div></div></body>'
+  );
+  await page.setContent(enhanceDashboardHtml(report, [], [], '../test-results', entries));
+
+  const testLink = page.getByRole('button', { name: 'Example test' });
+  const details = page.locator('#test-detail');
+  await testLink.click();
+  await expect(details).toBeVisible();
+  await expect(details).toHaveAttribute('aria-modal', 'true');
+  await expect(details).toContainText('Captured test evidence');
+  await page.getByRole('button', { name: 'Close test details' }).click();
+  await expect(details).toBeHidden();
+  await expect(testLink).toBeFocused();
+});

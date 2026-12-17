@@ -8,7 +8,7 @@
         "requiredRole": "pui-organisation-manager"
       },
       {
-        "text": "Update PBA numbers",
+        "text": "Update Payment by Account numbers",
         "href": "/organisation/update-pba-numbers",
         "requiredRole": "pui-finance-manager"
       },

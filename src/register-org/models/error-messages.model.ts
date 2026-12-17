@@ -4,8 +4,8 @@ export enum CompanyHouseDetailsMessage {
 }
 
 export enum DxDetailsMessage {
-  INVALID_DX_NUMBER = 'Enter valid DX number',
-  INVALID_DX_EXCHANGE = 'Enter valid DX exchange'
+  INVALID_DX_NUMBER = 'Enter a valid document exchange number',
+  INVALID_DX_EXCHANGE = 'Enter a valid document exchange name'
 }
 
 export enum OrganisationServicesMessage {
@@ -14,7 +14,7 @@ export enum OrganisationServicesMessage {
 }
 
 export enum PbaErrorMessage {
-  GENERIC_ERROR_MESSAGE = 'Enter a valid PBA number',
-  EXISTING_PBA_NUMBER = 'This PBA number is already associated to your organisation',
-  UNIQUE_ERROR_MESSAGE = 'You have entered this PBA number more than once'
+  GENERIC_ERROR_MESSAGE = 'Enter a valid payment by account number',
+  EXISTING_PBA_NUMBER = 'This payment by account number is already associated to your organisation',
+  UNIQUE_ERROR_MESSAGE = 'You have entered this payment by account number more than once'
 }

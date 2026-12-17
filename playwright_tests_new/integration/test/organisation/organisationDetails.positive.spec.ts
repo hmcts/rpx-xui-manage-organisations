@@ -38,14 +38,14 @@ test.describe('Organisation details', { tag: ['@integration', '@integration-orga
       await expect(addressSummary).toContainText(addressLine);
     }
 
-    await expect(organisationPage.summaryValue('DX reference')).toContainText(dxAddress.dxNumber);
-    await expect(organisationPage.summaryValue('DX reference')).toContainText(dxAddress.dxExchange);
+    await expect(organisationPage.summaryValue('Document exchange (DX) reference')).toContainText(dxAddress.dxNumber);
+    await expect(organisationPage.summaryValue('Document exchange (DX) reference')).toContainText(dxAddress.dxExchange);
     await expect(organisationPage.summaryValue('Organisation type')).toContainText('Solicitor');
-    await expect(organisationPage.summaryValue('PBA numbers')).toContainText(paymentAccount);
-    await expect(organisationPage.summaryValue('PBA numbers')).toContainText(
+    await expect(organisationPage.summaryValue('Payment by account (PBA) numbers')).toContainText(paymentAccount);
+    await expect(organisationPage.summaryValue('Payment by account (PBA) numbers')).toContainText(
       `${pendingPaymentAccount} (Pending approval)`
     );
-    await expect(organisationPage.summaryAction('PBA numbers')).toHaveAttribute(
+    await expect(organisationPage.summaryAction('Payment by account (PBA) numbers')).toHaveAttribute(
       'href',
       '/organisation/update-pba-numbers'
     );

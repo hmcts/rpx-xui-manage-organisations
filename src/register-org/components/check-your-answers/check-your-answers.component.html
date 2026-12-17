@@ -111,7 +111,7 @@
 
       <dl class="govuk-summary-list">
         <div class="govuk-summary-list__row" [ngClass]="{'govuk-summary-list__row--no-border': registrationData.hasDxReference}">
-          <dt class="govuk-summary-list__key">Do you have a document exchange reference for your main office?</dt>
+          <dt class="govuk-summary-list__key">Do you have a document exchange (DX) reference for your main office?</dt>
           <dd class="govuk-summary-list__value">
             {{ registrationData.hasDxReference ? 'Yes' : 'No'}}
           </dd>
@@ -124,7 +124,7 @@
         </div>
         @if (registrationData.hasDxReference) {
           <div class="govuk-summary-list__row">
-            <dt class="govuk-summary-list__key">What's the DX reference for this office?</dt>
+            <dt class="govuk-summary-list__key">What's the document exchange (DX) reference for this office?</dt>
             <dd class="govuk-summary-list__value">
               {{registrationData.dxNumber}}@if (registrationData.dxExchange) {
               <span>, {{registrationData.dxExchange}}</span>
@@ -161,20 +161,20 @@
 
     <dl class="govuk-summary-list">
       <div class="govuk-summary-list__row" [ngClass]="{'govuk-summary-list__row--no-border' : registrationData.hasPBA}">
-        <dt class="govuk-summary-list__key">Does your organisation have a payment by account number?</dt>
+        <dt class="govuk-summary-list__key">Does your organisation have a payment by account (PBA) number?</dt>
         <dd class="govuk-summary-list__value">
           {{ registrationData.hasPBA ? 'Yes' : 'No'}}
         </dd>
         <dd class="govuk-summary-list__actions">
           <a class="govuk-link"
             routerLink="/{{registerOrgService.REGISTER_ORG_NEW_ROUTE}}/payment-by-account">
-            Change<span class="govuk-visually-hidden">Organisation PBA</span>
+            Change<span class="govuk-visually-hidden"> organisation's Payment by Account answer</span>
           </a>
         </dd>
       </div>
       @if (registrationData.hasPBA) {
         <div class="govuk-summary-list__row">
-          <dt class="govuk-summary-list__key">What PBA numbers does your organisation use?</dt>
+          <dt class="govuk-summary-list__key">What payment by account (PBA) numbers does your organisation use?</dt>
           <dd class="govuk-summary-list__value">
             @for (pbaNumber of registrationData.pbaNumbers; track trackByOrgPba($index, pbaNumber)) {
               <div>
@@ -185,7 +185,7 @@
           <dd class="govuk-summary-list__actions">
             <a class="govuk-link"
               routerLink="/{{registerOrgService.REGISTER_ORG_NEW_ROUTE}}/payment-by-account-details">
-              Change<span class="govuk-visually-hidden">PBA number(s)</span>
+              Change<span class="govuk-visually-hidden"> Payment by Account numbers</span>
             </a>
           </dd>
         </div>

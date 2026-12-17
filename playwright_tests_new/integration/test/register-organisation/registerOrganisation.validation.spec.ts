@@ -168,8 +168,8 @@ test.describe('Register organisation validation paths', { tag: ['@integration', 
     await registerOrganisationPage.dxExchangeInput.fill('E'.repeat(21));
     await registerOrganisationPage.continueWith();
 
-    await expect(registerOrganisationPage.validationSummaryError('Enter valid DX number')).toBeVisible();
-    await expect(registerOrganisationPage.validationSummaryError('Enter valid DX exchange')).toBeVisible();
+    await expect(registerOrganisationPage.validationSummaryError('Enter a valid document exchange number')).toBeVisible();
+    await expect(registerOrganisationPage.validationSummaryError('Enter a valid document exchange name')).toBeVisible();
 
     await registerOrganisationPage.dxNumberInput.fill(optionalOtherOrganisationRegistration.dxNumber);
     await registerOrganisationPage.dxExchangeInput.fill(optionalOtherOrganisationRegistration.dxExchange);
@@ -247,7 +247,7 @@ test.describe('Register organisation validation paths', { tag: ['@integration', 
     await registerOrganisationPage.pbaNumberInput().fill('BAD');
     await registerOrganisationPage.continueWith();
 
-    await expect(registerOrganisationPage.validationSummaryError('Enter a valid PBA number')).toBeVisible();
+    await expect(registerOrganisationPage.validationSummaryError('Enter a valid payment by account number')).toBeVisible();
 
     await registerOrganisationPage.pbaNumberInput().fill(optionalOtherOrganisationRegistration.pbaNumbers[0]);
     await registerOrganisationPage.addAnotherPaymentByAccountNumber();
@@ -255,7 +255,7 @@ test.describe('Register organisation validation paths', { tag: ['@integration', 
     await registerOrganisationPage.continueWith();
 
     await expect(registerOrganisationPage.validationSummaryError(
-      'You have entered this PBA number more than once'
+      'You have entered this payment by account number more than once'
     )).toBeVisible();
 
     await registerOrganisationPage.pbaNumberInput(1).fill(optionalOtherOrganisationRegistration.pbaNumbers[1]);

@@ -7,8 +7,8 @@ import { Component, Input } from '@angular/core';
 })
 export class PbaSuccessSummaryComponent {
   public static readonly SUCCESS_MESSAGES = {
-    200: 'PBA numbers submitted. We\'ll email you once they\'re approved.',
-    202: 'PBA numbers removed.'
+    200: 'Payment by account numbers submitted. We\'ll email you once they\'re approved.',
+    202: 'Payment by account numbers removed.'
   };
 
   private pResponse: { code: number };

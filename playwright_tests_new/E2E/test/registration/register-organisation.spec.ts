@@ -57,11 +57,11 @@ test(
     await expect(registerOrganisationPage.summaryValue('Organisation name')).toContainText(data.organisationName);
     await expect(registerOrganisationPage.summaryValue('Organisation address')).toContainText(data.manualUkAddress.line1);
     await expect(registerOrganisationPage.summaryValue(
-      'Do you have a document exchange reference for your main office?'
+      'Do you have a document exchange (DX) reference for your main office?'
     )).toContainText('Yes');
-    await expect(registerOrganisationPage.summaryValue('What\'s the DX reference for this office?')).toContainText(data.dxNumber);
+    await expect(registerOrganisationPage.summaryValue('What\'s the document exchange (DX) reference for this office?')).toContainText(data.dxNumber);
     await expect(registerOrganisationPage.summaryValue('Service to access')).toContainText('Divorce');
-    await expect(registerOrganisationPage.summaryValue('Does your organisation have a payment by account number?')).toContainText('No');
+    await expect(registerOrganisationPage.summaryValue('Does your organisation have a payment by account (PBA) number?')).toContainText('No');
     await expect(registerOrganisationPage.summaryValue('Regulatory organisation type')).toContainText(data.regulatorNumber);
     await expect(registerOrganisationPage.summaryValue('First name(s)')).toContainText(data.firstName);
     await expect(registerOrganisationPage.summaryValue('Last name')).toContainText(data.lastName);
@@ -85,7 +85,7 @@ test(
     await expect(registerOrganisationPage.checkYourAnswersHeading).toBeVisible();
 
     await registerOrganisationPage.openSummaryChangeLink(
-      'Do you have a document exchange reference for your main office?'
+      'Do you have a document exchange (DX) reference for your main office?'
     );
     await expect(signedInPage).toHaveURL(/\/register-org-new\/document-exchange-reference$/);
 

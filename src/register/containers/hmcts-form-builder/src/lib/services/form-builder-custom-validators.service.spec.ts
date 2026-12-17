@@ -56,7 +56,7 @@ describe('CustomValidationService', () => {
 
       expect(validator({ value: 'PBA1234567' } as any)).toBeNull();
       expect(validator({ value: 'PBAX234567' } as any)).toEqual({
-        error: 'Enter a valid PBA number'
+        error: 'Enter a valid payment by account number'
       });
       expect(validator({ value: '' } as any)).toBeNull();
     }));

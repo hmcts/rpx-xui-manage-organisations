@@ -152,7 +152,7 @@ const registerOrganisationValidationStates: readonly RegisterOrganisationValidat
     name: 'document exchange details invalid reference',
     path: 'document-exchange-reference-details',
     component: 'app-document-exchange-reference-details',
-    expectedErrors: ['Enter valid DX number', 'Enter valid DX exchange'],
+    expectedErrors: ['Enter a valid document exchange number', 'Enter a valid document exchange name'],
     expectedFocusTargets: ['#dx-number', '#dx-exchange'],
     prepare: async (registerOrganisationPage) => {
       await registerOrganisationPage.dxNumberInput.fill('12345678912345');
@@ -194,7 +194,7 @@ const registerOrganisationValidationStates: readonly RegisterOrganisationValidat
     name: 'payment by account details invalid PBA number',
     path: 'payment-by-account-details',
     component: 'app-payment-by-account-details',
-    expectedErrors: ['Enter a valid PBA number'],
+    expectedErrors: ['Enter a valid payment by account number'],
     prepare: async (registerOrganisationPage) => {
       await registerOrganisationPage.fillPaymentByAccountNumber('PBAABC1234');
       await registerOrganisationPage.continueWith();
@@ -204,7 +204,7 @@ const registerOrganisationValidationStates: readonly RegisterOrganisationValidat
     name: 'payment by account details duplicate PBA number',
     path: 'payment-by-account-details',
     component: 'app-payment-by-account-details',
-    expectedErrors: ['You have entered this PBA number more than once'],
+    expectedErrors: ['You have entered this payment by account number more than once'],
     prepare: async (registerOrganisationPage) => {
       await registerOrganisationPage.fillPaymentByAccountNumber('PBA1234567');
       await registerOrganisationPage.addAnotherPbaButton.click();
@@ -415,14 +415,14 @@ test.describe('register organisation accessibility @a11y', () => {
       const steps = [
         ['company-house-details', 'What is your organisation name and Companies House number?'],
         ['payment-by-account', 'Does your organisation have a payment by account number?'],
-        ['payment-by-account-details', 'What PBA numbers does your organisation use?']
+        ['payment-by-account-details', 'What payment by account (PBA) numbers does your organisation use?']
       ] as const;
       const titles: Array<{ path: string; title: string }> = [];
       for (const [path, heading] of steps) {
         await registerOrganisationPage.openWorkflowPage(path);
         await expect(page).toHaveURL(new RegExp(`/register-org-new/${path}$`));
         await expect(page.getByRole('heading', { level: 1, name: heading, exact: true })).toBeVisible();
-        const expected = heading.replace(/[?]/g, '\\?');
+        const expected = heading.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         await recordAccessibilityCheck(testInfo, path, 'ATCE-16', 'title starts with H1', () =>
           expect.soft(page).toHaveTitle(new RegExp(`^${expected}(?:\\s|$)`), { timeout: 3000 })
         );

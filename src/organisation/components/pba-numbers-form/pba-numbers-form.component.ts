@@ -14,7 +14,7 @@ import * as fromStore from '../../store';
   standalone: false
 })
 export class PbaNumbersFormComponent implements OnInit {
-  public readonly title = 'Add or remove PBA accounts';
+  public readonly title = 'Add or remove payment by account (PBA) numbers';
 
   public pbaFormGroup: FormGroup;
   public summaryErrors: {
@@ -154,9 +154,9 @@ export class PbaNumbersFormComponent implements OnInit {
   }
 
   private generateSummaryErrorMessage(): void {
-    const genericErrorMessage = 'Enter a valid PBA number';
-    const existingPbaNumber = 'This PBA number is already associated to your organisation';
-    const uniqueErrorMessage = 'You have entered this PBA number more than once';
+    const genericErrorMessage = 'Enter a valid payment by account number';
+    const existingPbaNumber = 'This payment by account number is already associated to your organisation';
+    const uniqueErrorMessage = 'You have entered this payment by account number more than once';
 
     const items = this.pbaNumbers.controls
       .map((control: AbstractControl, index: number) => {
@@ -238,7 +238,7 @@ export class PbaNumbersFormComponent implements OnInit {
   private getPBANumbersCustomValidator(): ValidatorFn {
     return (control: AbstractControl): { [key: string]: any } => {
       if (control.value && Number.isNaN(Number(control.value.substring(3)))) {
-        return { error: 'Enter a valid PBA number' };
+        return { error: 'Enter a valid payment by account number' };
       }
       return null;
     };

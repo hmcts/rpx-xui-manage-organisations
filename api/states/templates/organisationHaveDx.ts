@@ -1,13 +1,13 @@
 export default {
   idPrefix: 'tbc',
   name: 'name',
-  header: 'Do you have a DX reference for your main office?',
+  header: 'Do you have a document exchange (DX) reference for your main office?',
   formGroupValidators: [],
   validationHeaderErrorMessages: [
     {
       validationLevel: 'formControl',
       controlId: 'haveDx',
-      text: 'Tell us if you have a DX reference',
+      text: 'Tell us if you have a document exchange reference',
       href: '/register/organisation-address'
     }
   ],
@@ -20,7 +20,7 @@ export default {
             classes: 'govuk-radios--inline',
             validators: ['required'],
             validationError: {
-              value: 'Tell us if you have a DX reference',
+              value: 'Tell us if you have a document exchange reference',
               controlId: 'haveDx'
             },
             radioGroup: [

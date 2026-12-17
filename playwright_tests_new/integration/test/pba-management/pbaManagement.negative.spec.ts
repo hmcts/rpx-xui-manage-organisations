@@ -19,7 +19,7 @@ test.describe('PBA management validation', {
     await pbaManagementPage.openPbaManagement();
     await pbaManagementPage.addPbaNumber(pbaInvalidAccount);
 
-    await expect(pbaManagementPage.validationMessage('Enter a valid PBA number')).toBeVisible();
+    await expect(pbaManagementPage.validationMessage('Enter a valid payment by account number')).toBeVisible();
     await expect(pbaManagementPage.continueButton).toBeDisabled();
     expect(routeState.updatePbaRequests).toHaveLength(0);
   });
@@ -34,7 +34,7 @@ test.describe('PBA management validation', {
     await pbaManagementPage.openPbaManagement();
     await pbaManagementPage.addPbaNumber(pbaExistingAccount);
 
-    await expect(pbaManagementPage.validationMessage('This PBA number is already associated to your organisation')).toBeVisible();
+    await expect(pbaManagementPage.validationMessage('This payment by account number is already associated to your organisation')).toBeVisible();
     await expect(pbaManagementPage.continueButton).toBeDisabled();
     expect(routeState.updatePbaRequests).toHaveLength(0);
   });
@@ -48,7 +48,7 @@ test.describe('PBA management validation', {
     await pbaManagementPage.addPbaNumber(pbaNewAccount);
     await pbaManagementPage.addPbaNumber(pbaNewAccount, 1);
 
-    await expect(pbaManagementPage.validationMessage('You have entered this PBA number more than once')).toBeVisible();
+    await expect(pbaManagementPage.validationMessage('You have entered this payment by account number more than once')).toBeVisible();
     await expect(pbaManagementPage.continueButton).toBeDisabled();
     expect(routeState.updatePbaRequests).toHaveLength(0);
   });

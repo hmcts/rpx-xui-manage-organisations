@@ -279,7 +279,14 @@ export class AppComponent implements OnInit, OnDestroy {
 
   public onFocusMainContent(event: MouseEvent): void {
     event.preventDefault();
-    document.getElementById('content')?.focus();
+    const content = document.getElementById('content');
+    if (!content) {
+      return;
+    }
+    if (!content.hasAttribute('tabindex')) {
+      content.tabIndex = -1;
+    }
+    content.focus();
   }
 
   public setCookieBannerVisibility(): void {

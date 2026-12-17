@@ -61,9 +61,9 @@ export class CheckYourAnswersComponent extends RegisterComponent implements OnIn
         this.registerOrgService.REGISTER_ORG_NEW_ROUTE,
         'individual-registered-with-regulator-details',
         true
-      ]);
+      ]).catch((error) => this.errorHandler.handleError(error));
     } else {
-      this.router.navigate([this.registerOrgService.REGISTER_ORG_NEW_ROUTE, 'individual-registered-with-regulator']);
+      this.router.navigate([this.registerOrgService.REGISTER_ORG_NEW_ROUTE, 'individual-registered-with-regulator']).catch((error) => this.errorHandler.handleError(error));
     }
   }
 
@@ -84,7 +84,7 @@ export class CheckYourAnswersComponent extends RegisterComponent implements OnIn
           }
           this.loggerService.error('Navigation to the registration confirmation page was cancelled');
         } catch (error) {
-          this.loggerService.error(`Failed to open the registration confirmation page: ${String(error)}`);
+          this.errorHandler.handleError(error);
         }
 
         this.showSubmissionError('Your registration was submitted, but we could not open the confirmation page.');

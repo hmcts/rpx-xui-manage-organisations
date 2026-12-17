@@ -1,5 +1,6 @@
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
+import { ErrorHandler } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -106,6 +107,7 @@ describe('CheckYourAnswersComponent', () => {
 
   it('should show a confirmation error and prevent resubmission when navigation rejects', async () => {
     const error = new Error('Navigation failed');
+    const handleError = spyOn(TestBed.inject(ErrorHandler), 'handleError');
     navigate.and.rejectWith(error);
     const postRegistration = spyOn(registerOrgService, 'postRegistration').and.returnValue(of({ organisationIdentifier: 'ORG123' }));
     component.cyaFormGroup.get('confirmTermsAndConditions').setValue(true);
@@ -116,7 +118,7 @@ describe('CheckYourAnswersComponent', () => {
     fixture.detectChanges();
 
     expect(navigate).toHaveBeenCalledWith(['register-org-new', 'registration-submitted']);
-    expect(mockLoggerService.error).toHaveBeenCalledWith(`Failed to open the registration confirmation page: ${error}`);
+    expect(handleError).toHaveBeenCalledOnceWith(error);
     expect(component.validationErrors).toEqual([{
       id: 'confirm-terms-and-conditions',
       message

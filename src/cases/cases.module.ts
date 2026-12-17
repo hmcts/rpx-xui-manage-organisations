@@ -7,6 +7,7 @@ import { CaseListModule } from '@hmcts/ccd-case-ui-toolkit';
 import { ExuiCommonLibModule } from '@hmcts/rpx-xui-common-lib';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
+import { DescriptiveAddUserButtonDirective } from '../app/directives/descriptive-add-user-button.directive';
 import { OrganisationService, PBAService } from '../organisation/services';
 import { effects as orgEffects, reducers as orgReducers } from '../organisation/store';
 import { SharedModule } from '../shared/shared.module';
@@ -34,7 +35,8 @@ import { effects, reducers } from './store';
     EffectsModule.forFeature(effects),
     CaseListModule,
     MatTabsModule,
-    MatAutocompleteModule
+    MatAutocompleteModule,
+    DescriptiveAddUserButtonDirective
   ],
   exports: [...fromContainers.containers, ...fromComponents.components],
   declarations: [...fromContainers.containers, ...fromComponents.components],

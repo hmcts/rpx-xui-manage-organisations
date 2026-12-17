@@ -47,6 +47,7 @@ export const createArchitectureGuardFixture = (): string => {
     ['test:playwrightE2E', 'npx playwright test --config=playwright.e2e.config.ts'],
     ['test:playwright:integration', 'npx playwright test --config=playwright.integration.config.ts'],
     ['test:accessibility:playwright', 'node scripts/run-playwright-accessibility.js'],
+    ['test:accessibility:playwright:raw', 'node scripts/run-playwright-accessibility.js'],
     ['test:wave-a11y:playwright', 'node scripts/run-playwright-wave-a11y.js'],
     ...Object.entries(cnpCompatibilityScripts)
   ]);

@@ -1,4 +1,4 @@
-import { Component, Inject, OnDestroy, OnInit, ViewEncapsulation } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, Inject, OnDestroy, OnInit, ViewEncapsulation } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { CookieService, FeatureToggleService, FeatureUser, GoogleAnalyticsService, ManageSessionServices } from '@hmcts/rpx-xui-common-lib';
 import { Store, select } from '@ngrx/store';
@@ -12,6 +12,7 @@ import * as fromUserProfile from '../../../user-profile/store';
 import { AppTitlesModel } from '../../models/app-titles.model';
 import { UserNavModel } from '../../models/user-nav.model';
 import * as fromRoot from '../../store';
+import { addRadioQuestionContext } from '../../../shared/accessibility/radio-question-context';
 
 /**
  * Root Component that bootstrap all application.
@@ -25,7 +26,7 @@ import * as fromRoot from '../../store';
   encapsulation: ViewEncapsulation.None,
   standalone: false
 })
-export class AppComponent implements OnInit, OnDestroy {
+export class AppComponent implements AfterViewInit, OnInit, OnDestroy {
   public pageTitle$: Observable<string>;
   public navItems$: Observable<any>;
   public appHeaderTitle$: Observable<AppTitlesModel>;
@@ -42,6 +43,7 @@ export class AppComponent implements OnInit, OnDestroy {
   public isCookieBannerVisible: boolean = false;
   private cookieBannerEnabledSubscription: Subscription;
   private pageTitleSubscription: Subscription;
+  private radioContextObserver: MutationObserver;
 
   private cookieBannerEnabled: boolean = false;
   constructor(
@@ -54,8 +56,17 @@ export class AppComponent implements OnInit, OnDestroy {
     private readonly idleService: ManageSessionServices,
     private readonly loggerService: LoggerService,
     private readonly cookieService: CookieService,
-    private readonly titleService: Title
+    private readonly titleService: Title,
+    private readonly elementRef: ElementRef<HTMLElement>
   ) { }
+
+  public ngAfterViewInit(): void {
+    const root = this.elementRef.nativeElement;
+    addRadioQuestionContext(root);
+
+    this.radioContextObserver = new MutationObserver(() => addRadioQuestionContext(root));
+    this.radioContextObserver.observe(root, { childList: true, subtree: true });
+  }
 
   public ngOnInit(): void {
     // this.identityBar$ = this.store.pipe(select(fromSingleFeeAccountStore.getSingleFeeAccountData));
@@ -104,6 +115,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   public ngOnDestroy(): void {
+    this.radioContextObserver?.disconnect();
     this.cookieBannerEnabledSubscription?.unsubscribe();
     this.pageTitleSubscription?.unsubscribe();
   }

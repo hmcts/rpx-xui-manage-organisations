@@ -29,12 +29,12 @@ export const organisationHaveSra = {
                 {
                   value: 'yes',
                   text: 'Yes',
-                  hiddenAccessibilityText: 'some hidden text'
+                  hiddenAccessibilityText: 'Do you have an organisation Solicitors Regulation Authority (SRA) ID?'
                 },
                 {
                   value: 'no',
                   text: 'No',
-                  hiddenAccessibilityText: 'some hidden text'
+                  hiddenAccessibilityText: 'Do you have an organisation Solicitors Regulation Authority (SRA) ID?'
                 }
               ]
             }

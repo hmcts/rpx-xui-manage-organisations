@@ -1,8 +1,8 @@
-<main id="content" class="govuk-main-wrapper govuk-!-margin-top-4" role="main" tabindex="-1" #mainContent>
+<main appRegistrationPageTitle id="content" class="govuk-main-wrapper govuk-!-margin-top-4" role="main" tabindex="-1" #mainContent>
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
       <button class="govuk-js-back-link xui-back-button-margin" (click)="onBack()">Back</button>
-      <xuilib-hmcts-error-summary [errorMessages]="validationErrors" [header]="'There is a problem'"></xuilib-hmcts-error-summary>
+      <app-hmcts-error-summary [errorMessages]="validationErrors" [header]="'There is a problem'"></app-hmcts-error-summary>
       <h1 class="govuk-heading-xl">Check your answers before you register</h1>
       <h2 class="govuk-heading-m govuk-!-margin-top-8">Organisation details</h2>
 
@@ -276,13 +276,13 @@
             name="confirmTermsAndConditions" formControlName="confirmTermsAndConditions">
           <label class="govuk-label govuk-checkboxes__label" for="confirm-terms-and-conditions">
             You have read, understood and will abide by the
-            <a target="_blank"
+            <a target="_blank" aria-description="Opens in a new tab"
             routerLink="/terms-and-conditions">terms and conditions</a>
             and are eligible for an account to manage your organisation and cases
           </label>
         </div>
         <div class="govuk-button-group govuk-!-margin-top-6">
-          <button class="govuk-button govuk-button--primary" (click)="onSubmitData()" type="submit">Confirm and submit</button>
+          <button class="govuk-button govuk-button--primary" (click)="onSubmitData()" [disabled]="submissionStarted" type="submit">Confirm and submit</button>
           <button class="govuk-js-link" (click)="onCancel()">Cancel</button>
         </div>
       </form>

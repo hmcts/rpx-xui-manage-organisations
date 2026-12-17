@@ -1,7 +1,7 @@
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { ErrorHandler } from '@angular/core';
-import { ComponentFixture, fakeAsync, flushMicrotasks, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -21,10 +21,11 @@ import { mockEnvironmentConfig } from '../../../shared/services/environment.serv
 describe('CheckYourAnswersComponent', () => {
   let component: CheckYourAnswersComponent;
   let fixture: ComponentFixture<CheckYourAnswersComponent>;
-  let router: Router;
+  let navigate: jasmine.Spy<Router['navigate']>;
   let registerOrgService: RegisterOrgService;
   const mockLoggerService = {
-    info: jasmine.createSpy('info')
+    info: jasmine.createSpy('info'),
+    error: jasmine.createSpy('error')
   };
 
   const registrationData: RegistrationData = {
@@ -66,7 +67,7 @@ describe('CheckYourAnswersComponent', () => {
         { provide: LoggerService, useValue: mockLoggerService },
         EnvironmentService,
         { provide: ENVIRONMENT_CONFIG, useValue: mockEnvironmentConfig },
-        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClient(withXhr(), withInterceptorsFromDi()),
         provideHttpClientTesting(),
         ...buildMockStoreProviders()
       ]
@@ -76,9 +77,8 @@ describe('CheckYourAnswersComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(CheckYourAnswersComponent);
     component = fixture.componentInstance;
-    router = TestBed.inject(Router);
     registerOrgService = TestBed.inject(RegisterOrgService);
-    spyOn(router, 'navigate').and.returnValue(Promise.resolve(true));
+    navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
     spyOn(registerOrgService, 'getRegistrationData').and.returnValue(registrationData);
     fixture.detectChanges();
   });
@@ -92,21 +92,6 @@ describe('CheckYourAnswersComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should report failed confirmation navigation after a successful registration without resubmitting', fakeAsync(() => {
-    const error = new Error('Confirmation navigation failed');
-    const handleError = spyOn(TestBed.inject(ErrorHandler), 'handleError');
-    const postRegistration = spyOn(registerOrgService, 'postRegistration').and.returnValue(of({ organisationIdentifier: 'ORG123' }));
-    (router.navigate as jasmine.Spy).and.returnValue(Promise.reject(error));
-    component.cyaFormGroup.get('confirmTermsAndConditions').setValue(true);
-
-    component.onSubmitData();
-    flushMicrotasks();
-
-    expect(postRegistration).toHaveBeenCalledTimes(1);
-    expect(handleError).toHaveBeenCalledOnceWith(error);
-    expect(component.validationErrors).toEqual([]);
-  }));
-
   it('should getOrganisationType return the correct organisation type from the ref data', () => {
     const organisationType = component.getOrganisationType('SolicitorOrganisation');
     expect(organisationType).toEqual('Solicitor Organisation');
@@ -117,18 +102,59 @@ describe('CheckYourAnswersComponent', () => {
     component.cyaFormGroup.get('confirmTermsAndConditions').setValue(true);
     component.onSubmitData();
     expect(component.validationErrors).toEqual([{ id: 'confirm-terms-and-conditions', message: 'Sorry, there is a problem with the service. Try again later' }]);
+    expect(component.submissionStarted).toBeFalse();
+  });
+
+  it('should show a confirmation error and prevent resubmission when navigation rejects', async () => {
+    const error = new Error('Navigation failed');
+    const handleError = spyOn(TestBed.inject(ErrorHandler), 'handleError');
+    navigate.and.rejectWith(error);
+    const postRegistration = spyOn(registerOrgService, 'postRegistration').and.returnValue(of({ organisationIdentifier: 'ORG123' }));
+    component.cyaFormGroup.get('confirmTermsAndConditions').setValue(true);
+    const message = 'Your registration was submitted, but we could not open the confirmation page.';
+
+    component.onSubmitData();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(navigate).toHaveBeenCalledWith(['register-org-new', 'registration-submitted']);
+    expect(handleError).toHaveBeenCalledOnceWith(error);
+    expect(component.validationErrors).toEqual([{
+      id: 'confirm-terms-and-conditions',
+      message
+    }]);
+    expect(fixture.nativeElement.querySelector('#errorSummary').textContent).toContain(message);
+    expect(fixture.nativeElement.querySelector('button[type="submit"]').disabled).toBeTrue();
+
+    component.onSubmitData();
+    expect(postRegistration).toHaveBeenCalledTimes(1);
+  });
+
+  it('should show a confirmation error and keep submission disabled when navigation is cancelled', async () => {
+    navigate.and.resolveTo(false);
+    spyOn(registerOrgService, 'postRegistration').and.returnValue(of({ organisationIdentifier: 'ORG123' }));
+    component.cyaFormGroup.get('confirmTermsAndConditions').setValue(true);
+
+    component.onSubmitData();
+    await fixture.whenStable();
+
+    expect(component.validationErrors).toEqual([{
+      id: 'confirm-terms-and-conditions',
+      message: 'Your registration was submitted, but we could not open the confirmation page.'
+    }]);
+    expect(component.submissionStarted).toBeTrue();
   });
 
   it('should back link navigate to the individual registered with the regulator details page', () => {
     component.registrationData.hasIndividualRegisteredWithRegulator = true;
     component.onBack();
-    expect(router.navigate).toHaveBeenCalledWith(['register-org-new', 'individual-registered-with-regulator-details', true]);
+    expect(navigate).toHaveBeenCalledWith(['register-org-new', 'individual-registered-with-regulator-details', true]);
   });
 
   it('should back link navigate to the individual registered with the regulator page', () => {
     component.registrationData.hasIndividualRegisteredWithRegulator = false;
     component.onBack();
-    expect(router.navigate).toHaveBeenCalledWith(['register-org-new', 'individual-registered-with-regulator']);
+    expect(navigate).toHaveBeenCalledWith(['register-org-new', 'individual-registered-with-regulator']);
   });
 
   it('should invoke the cancel registration journey when clicked on cancel link', () => {

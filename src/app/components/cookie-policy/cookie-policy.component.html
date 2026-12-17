@@ -45,11 +45,13 @@
           </tr>
         </thead>
         <tbody>
-          <tr class="govuk-table__row" scope="col" *ngFor="let cookie of cookiesByCat(GOOGLE); trackBy: trackByCookie">
-            <td class="govuk-table__cell">{{cookie.name}}</td>
-            <td class="govuk-table__cell">{{cookie.purpose}}</td>
-            <td class="govuk-table__cell">{{cookie.cat}}</td>
-          </tr>
+          @for (cookie of cookiesByCat(GOOGLE); track trackByCookie($index, cookie)) {
+            <tr class="govuk-table__row" scope="col">
+              <td class="govuk-table__cell">{{cookie.name}}</td>
+              <td class="govuk-table__cell">{{cookie.purpose}}</td>
+              <td class="govuk-table__cell">{{cookie.cat}}</td>
+            </tr>
+          }
         </tbody>
       </table> -->
     }

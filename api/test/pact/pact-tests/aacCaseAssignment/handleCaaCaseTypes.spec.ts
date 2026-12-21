@@ -4,7 +4,7 @@ import { CASE_TYPES, UNASSIGNED_CASE_TYPES } from '../../../../configuration/ref
 import { consumerRequest } from '../settings/consumer-request';
 import { PactV3TestSetup } from '../settings/provider.mock';
 
-const { like: somethingLike } = MatchersV3;
+const { like } = MatchersV3;
 const pactSetUp = new PactV3TestSetup({ provider: 'acc_manageCaseAssignment', port: 8000 });
 const caseTypes = 'MoneyClaimCase,DIVORCE,FinancialRemedyContested,FinancialRemedyMVP2,Asylum,Caveat,GrantOfRepresentation,StandingSearch,WillLodgement,CARE_SUPERVISION_EPO,Benefit,NFD';
 
@@ -20,7 +20,7 @@ describe('Handle unassigned case types', () => {
           'Content-Type': 'application/json',
           Authorization: 'Bearer some-access-token', ServiceAuthorization: 'serviceAuthToken'
         },
-        body: somethingLike({
+        body: like({
           _source: false, from: 0,
           query: { bool: { filter: [
             { multi_match: { fields: ['data.*.Organisation.OrganisationID'], query: 'organisationId', type: 'phrase' } },
@@ -41,9 +41,9 @@ describe('Handle unassigned case types', () => {
       willRespondWith: {
         status: 200, headers: { 'Content-Type': 'application/json' },
         body: {
-          total: somethingLike(2),
-          cases: [{ case_id: somethingLike('case 1') }, { case_id: somethingLike('case_2') }],
-          case_types_results: somethingLike([])
+          total: like(2),
+          cases: [{ case_id: like('case 1') }, { case_id: like('case_2') }],
+          case_types_results: like([])
         }
       }
     });

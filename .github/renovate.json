@@ -4,7 +4,7 @@
     "local>hmcts/.github:renovate-config",
     "local>hmcts/.github//renovate/automerge-all"
   ],
-  "automerge": true,
+  "automerge": false,
   "platformAutomerge": false,
   "prConcurrentLimit": 3,
   "prHourlyLimit": 1,

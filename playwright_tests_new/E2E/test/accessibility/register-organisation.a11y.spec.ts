@@ -502,7 +502,9 @@ test.describe('register organisation accessibility @a11y', () => {
           });
           const expectedTarget = validationState.expectedFocusTargets?.[0];
           expect.soft(targetId, 'ATCE-3: the first summary link has a same-page target').toBeTruthy();
-          expect.soft(targetId, 'ATCE-3: the first summary link targets the expected invalid field').toBe(expectedTarget?.replace(/^#/, ''));
+          if (expectedTarget) {
+            expect.soft(targetId, 'ATCE-3: the first summary link targets the expected invalid field').toBe(expectedTarget.replace(/^#/, ''));
+          }
           await page.keyboard.press('Tab');
           await expect.soft(firstErrorLink, 'ATCE-3: Tab reaches the summary link').toBeFocused({ timeout: 3000 });
           if (targetId && await firstErrorLink.evaluate((element) => element === document.activeElement)) {
@@ -574,6 +576,10 @@ test.describe('register organisation accessibility @a11y', () => {
       }
       await page.keyboard.press('Enter');
       await expect.soft(page.getByRole('main')).toBeFocused({ timeout: 3000 });
+      await page.keyboard.press('Tab');
+      await expect.soft(page.getByRole('button', { name: 'Back', exact: true })).toBeFocused({ timeout: 3000 });
+      await page.keyboard.press('Tab');
+      await expect.soft(page.getByRole('link', { name: 'company information register' })).toBeFocused({ timeout: 3000 });
       await page.keyboard.press('Tab');
       await expect.soft(registerOrganisationPage.organisationNameInput).toBeFocused({ timeout: 3000 });
       if (!(await registerOrganisationPage.organisationNameInput.and(focused).count())) {

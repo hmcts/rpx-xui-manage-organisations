@@ -1,3 +1,11 @@
-.remove-wrapping{
-  white-space:nowrap;
+@use "govuk-frontend/dist/govuk/base" as govuk;
+
+.hmcts-header__logo--unbranded {
+  @include govuk.govuk-media-query($until: tablet) {
+    width: auto;
+  }
+
+  @include govuk.govuk-media-query($from: tablet) {
+    white-space: nowrap;
+  }
 }

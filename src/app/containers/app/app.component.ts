@@ -1,4 +1,4 @@
-import { Component, Inject, OnDestroy, OnInit, ViewEncapsulation } from '@angular/core';
+import { Component, Inject, OnDestroy, OnInit, ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { CookieService, FeatureToggleService, FeatureUser, GoogleAnalyticsService, ManageSessionServices } from '@hmcts/rpx-xui-common-lib';
 import { Store, select } from '@ngrx/store';
@@ -23,6 +23,7 @@ import * as fromRoot from '../../store';
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
   encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class AppComponent implements OnInit, OnDestroy {
@@ -35,7 +36,6 @@ export class AppComponent implements OnInit, OnDestroy {
   public featureToggleKey: string;
   public serviceMessageCookie: string;
   public userRoles: string[];
-  public mainContentId = 'content';
 
   private userId: string = null;
   public cookieName;
@@ -248,7 +248,7 @@ export class AppComponent implements OnInit, OnDestroy {
    */
   public initIdleService(idleModalDisplayTime, totalIdleTime) {
     const idleModalDisplayTimeInSeconds = idleModalDisplayTime * 60;
-    const totalIdleTimeInMilliseconds = (totalIdleTime * 60) * 1000;
+    const totalIdleTimeInMilliseconds = totalIdleTime * 60 * 1000;
 
     const idleConfig: any = {
       timeout: idleModalDisplayTimeInSeconds,
@@ -277,13 +277,16 @@ export class AppComponent implements OnInit, OnDestroy {
     }
   }
 
-  // the fragment attribute in Angular is good however it only scrolls to the anchor tag
-  // focussing is not currently supported by the Angular RouterModule and fragment hence this workaround
-  public onFocusMainContent() {
-    const element = document.getElementById(this.mainContentId);
-    if (element) {
-      element.focus();
+  public onFocusMainContent(event: MouseEvent): void {
+    event.preventDefault();
+    const content = document.getElementById('content');
+    if (!content) {
+      return;
     }
+    if (!content.hasAttribute('tabindex')) {
+      content.tabIndex = -1;
+    }
+    content.focus();
   }
 
   public setCookieBannerVisibility(): void {

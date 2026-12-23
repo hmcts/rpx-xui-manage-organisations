@@ -2908,9 +2908,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@hmcts/ccd-case-ui-toolkit@npm:7.4.28-angular-22.1":
-  version: 7.4.28-angular-22.1
-  resolution: "@hmcts/ccd-case-ui-toolkit@npm:7.4.28-angular-22.1"
+"@hmcts/ccd-case-ui-toolkit@npm:7.4.28-angular-22.4":
+  version: 7.4.28-angular-22.4
+  resolution: "@hmcts/ccd-case-ui-toolkit@npm:7.4.28-angular-22.4"
   dependencies:
     "@edium/fsm": "npm:^3.0.2"
     "@hmcts/ccpay-web-component": "npm:6.5.28"
@@ -2944,6 +2944,7 @@ __metadata:
     "@ngrx/store-devtools": ^22.0.1
     "@ngxmc/datetime-picker": 20.1.0
     class-transformer: ^0.5.1
+    dompurify: ^3.4.17
     lodash: ^4.17.22
     moment: ^2.31.0
     moment-timezone: ^0.5.31
@@ -2960,7 +2961,7 @@ __metadata:
     rxjs-compat: ^6.6.7
     underscore: ^1.9.1
     zone.js: 0.16.3
-  checksum: 10/f26ef20651870b0ba0c4ae53d7e10e62630c00897f6bf9a20ce9ca207be879f53c0af47112451e268403209382a7553c1b6304282bad963e1c80e14cb4dea51f
+  checksum: 10/ac5c208f5c4e8e63f42986e83db74eea023a713dacd8cf0e880a899408f180183212284d2ca4fea49b76100e8db4cc9572d6dc350c100b5449a17097afed50f2
   languageName: node
   linkType: hard
 
@@ -18738,7 +18739,7 @@ __metadata:
     "@edium/fsm": "npm:^3.0.2"
     "@eslint/eslintrc": "npm:^3.3.7"
     "@eslint/js": "npm:^9.39.5"
-    "@hmcts/ccd-case-ui-toolkit": "npm:7.4.28-angular-22.1"
+    "@hmcts/ccd-case-ui-toolkit": "npm:7.4.28-angular-22.4"
     "@hmcts/ccpay-web-component": "npm:6.5.28"
     "@hmcts/frontend": "npm:0.0.50-alpha"
     "@hmcts/media-viewer": "npm:4.2.50-upgrade-angular-22.0"
@@ -18784,6 +18785,7 @@ __metadata:
     cookie-parser: "npm:^1.4.7"
     core-js: "npm:^3.49.0"
     cross-env: "npm:^10.0.0"
+    dompurify: "npm:^3.4.17"
     dotenv-extended: "npm:^3.1.0"
     ejs: "npm:^5.0.2"
     eslint: "npm:^10.12.0"

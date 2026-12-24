@@ -403,4 +403,35 @@ test.describe('Register organisation', { tag: ['@integration', '@integration-reg
       sraRegulated: true
     });
   });
+
+  test('allows only one registration submission while the response is pending', async ({
+    manageOrgIntegrationPage: page
+  }) => {
+    let releaseRegistration!: () => void;
+    const registrationResponseGate = new Promise<void>((resolve) => {
+      releaseRegistration = resolve;
+    });
+    const routeState = await setupRegisterOrganisationRoutes(page, { registrationResponseGate });
+    const registerOrganisationPage = new RegisterOrganisationPage(page);
+
+    await completeMinimumSolicitorJourney(registerOrganisationPage);
+    await registerOrganisationPage.termsAndConditionsCheckbox.check();
+    const submit = page.getByRole('button', { name: 'Confirm and submit', exact: true });
+
+    try {
+      await submit.click();
+      await expect.poll(() => routeState.registrationRequests.length).toBe(1);
+      await expect(submit).toBeDisabled();
+      expect(routeState.registrationResponses).toHaveLength(0);
+
+      // A second user-level click must remain blocked by Playwright actionability.
+      await expect(submit.click({ timeout: 500 })).rejects.toThrow();
+      expect(routeState.registrationRequests).toHaveLength(1);
+    } finally {
+      releaseRegistration();
+    }
+
+    await expect(registerOrganisationPage.submittedHeading).toBeVisible();
+    expect(routeState.registrationRequests).toHaveLength(1);
+  });
 });

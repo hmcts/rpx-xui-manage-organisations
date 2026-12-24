@@ -32,6 +32,7 @@ export interface RegisterOrganisationRouteState {
 interface RegisterOrganisationRouteOptions {
   registrationResponse?: RegisterOrganisationResponse;
   registrationStatus?: number;
+  registrationResponseGate?: Promise<void>;
 }
 
 const routeUrl = (requestUrl: string): URL => new URL(requestUrl);
@@ -74,6 +75,7 @@ export const setupRegisterOrganisationRoutes = async (
     const body = route.request().postDataJSON() as RegisterOrganisationSubmission;
 
     routeState.registrationRequests.push(body);
+    await options.registrationResponseGate;
     routeState.registrationResponses.push(registrationResponse);
 
     await fulfillJson(route, registrationResponse, registrationStatus);

@@ -34,6 +34,12 @@ const helmet = (helmetModule as any).default || helmetModule;
 const bodyParser = (bodyParserModule as any).default || bodyParserModule;
 const cookieParser = (cookieParserModule as any).default || cookieParserModule;
 
+const staticRoot = path.join(__dirname, '..');
+const builtSecurityTxtPath = path.join(staticRoot, 'assets', 'security.txt');
+const securityTxtPath = existsSync(builtSecurityTxtPath)
+  ? builtSecurityTxtPath
+  : path.join(staticRoot, 'src', 'assets', 'security.txt');
+
 function loadIndexHtml(): string {
   // production build output
   let p = path.join(__dirname, '..', 'index.html');
@@ -84,6 +90,11 @@ if (showFeature(FEATURE_HELMET_ENABLED)) {
   app.disable('x-powered-by');
   app.disable('X-Powered-By');
 }
+
+app.get('/.well-known/security.txt', (_req, res) => {
+  res.type('text/plain; charset=utf-8');
+  res.sendFile(securityTxtPath, { cacheControl: false });
+});
 
 app.use(cookieParser(getConfigValue(SESSION_SECRET)));
 
@@ -166,7 +177,6 @@ app.get('/index.html', (req, res) => {
     .set('Cache-Control', 'no-store, max-age=0')
     .send(html);
 });
-const staticRoot = path.join(__dirname, '..');
 // runs for every incoming request in the order middleware are declared
 app.use(
   express.static(staticRoot, { index: false })

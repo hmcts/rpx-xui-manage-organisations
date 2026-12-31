@@ -1,4 +1,4 @@
-import { Publisher } from '@pact-foundation/pact';
+import pactNode from '@pact-foundation/pact-node';
 import * as git from 'git-rev-sync';
 import * as path from 'path';
 
@@ -11,7 +11,7 @@ import {
   PACT_CONSUMER_VERSION
 } from '../../../configuration/references';
 
-const publish = async (): Promise<void> => {
+it('publishes Pact contracts to the configured broker', async () => {
   try {
     const pactBroker = getConfigValue(PACT_BROKER_URL) ?
       getConfigValue(PACT_BROKER_URL) : 'http://localhost:80';
@@ -34,18 +34,13 @@ const publish = async (): Promise<void> => {
       tags: [pactTag]
     };
 
-    const publisher = new Publisher(opts);
-    await publisher.publishPacts();
+    await pactNode.publishPacts(opts);
 
     console.log('Pact contract publishing complete!');
     console.log('');
     console.log(`Head over to ${pactBroker}`);
     console.log('to see your published contracts.');
-  } catch (e) {
-    console.log('Pact contract publishing failed: ', e);
+  } catch {
+    throw new Error('Pact contract publishing failed.');
   }
-};
-
-(async () => {
-  await publish();
-})();
+});

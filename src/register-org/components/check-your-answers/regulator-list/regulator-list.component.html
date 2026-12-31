@@ -8,7 +8,7 @@
     <dd class="govuk-summary-list__actions">
       <a class="govuk-link"
         [routerLink]="['/', registerOrgService.REGISTER_ORG_NEW_ROUTE, 'individual-registered-with-regulator']">
-        Change<span class="govuk-visually-hidden">Individual regulator</span>
+        Change<span class="govuk-visually-hidden"> whether you (as an individual) are registered with a regulator</span>
       </a>
     </dd>
   </div>}
@@ -42,11 +42,11 @@
     <dd class="govuk-summary-list__actions">
       @if (regulatorType === regulatorTypeEnum.Individual) {<a class="govuk-link"
         [routerLink]="['/', registerOrgNewRoute, 'individual-registered-with-regulator-details']">
-        Change<span class="govuk-visually-hidden">What regulators are you (as an individual) registered with?</span>
+        Change<span class="govuk-visually-hidden"> the regulators you (as an individual) are registered with</span>
       </a>}
       @if (regulatorType === regulatorTypeEnum.Organisation) {<a class="govuk-link"
         [routerLink]="['/', registerOrgNewRoute, 'regulatory-organisation-type']">
-        Change<span class="govuk-visually-hidden">Regulatory organisation type</span>
+        Change<span class="govuk-visually-hidden"> regulatory organisation type</span>
       </a>}
     </dd>
   </div>}

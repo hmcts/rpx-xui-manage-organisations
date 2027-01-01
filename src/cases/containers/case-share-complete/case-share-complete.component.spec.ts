@@ -150,7 +150,7 @@ describe('CaseShareCompleteComponent', () => {
     expect(component.showUserAccessBlock(case3)).toBeTruthy();
   });
 
-  xit('should tidy up shared case if complete', () => {
+  it('should tidy up shared case if complete', () => {
     component.completeScreenMode = 'COMPLETE';
     component.ngOnDestroy();
     expect(component.shareCases.length).toEqual(0);
@@ -201,13 +201,11 @@ describe('CaseShareCompleteComponent', () => {
     expect(successTextUnassignedCases).toBeNull();
   });
 
-  xit('should display the correct success text for Unassigned Cases', () => {
-    spyOn(store, 'pipe').and.returnValue(of({}));
-    spyOnProperty(router, 'url', 'get').and.returnValue('/unassigned-cases/case-share-complete');
-    component.ngOnInit();
+  it('should display the correct success text for Unassigned Cases', () => {
+    component.pageType = CaaCasesPageType.UnassignedCases;
     component.completeScreenMode = 'COMPLETE';
     fixture.detectChanges();
-    expect(component.pageType).toBe('unassgined-cases');
+    expect(component.pageType).toBe(CaaCasesPageType.UnassignedCases);
     const successTextAssignedCases1 = fixture.debugElement.nativeElement.querySelector('#what-happens-next-added');
     expect(successTextAssignedCases1).toBeNull();
     const successTextAssignedCases2 = fixture.debugElement.nativeElement.querySelector('#what-happens-next-removed');

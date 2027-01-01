@@ -6,6 +6,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { addMatchers, cold, hot, initTestScheduler } from 'jasmine-marbles';
 import { of } from 'rxjs';
+import { CaaCasesPageType } from '../../models/caa-cases.enum';
 import { CaseShareService } from '../../services';
 import {
   AddShareCaseGo,
@@ -62,14 +63,18 @@ describe('Share Case Effects', () => {
   }));
 
   describe('addShareCases$', () => {
-    xit('should add share assigned case action', () => {
+    it('should add share assigned case action', () => {
       const action = new AddShareCases({
+        caaPageType: CaaCasesPageType.UnassignedCases,
+        caseTypeId: 'type1',
         sharedCases: [
           { caseId: '1', caseTitle: 'James123', caseTypeId: 'type1' },
           { caseId: '2', caseTitle: 'Steve321', caseTypeId: 'type2' }]
       });
       const completion = new AddShareCaseGo({
         path: ['/unassigned-cases/case-share'],
+        caaPageType: CaaCasesPageType.UnassignedCases,
+        caseTypeId: 'type1',
         sharedCases: [
           { caseId: '1', caseTitle: 'James123', caseTypeId: 'type1' },
           { caseId: '2', caseTitle: 'Steve321', caseTypeId: 'type2' }]

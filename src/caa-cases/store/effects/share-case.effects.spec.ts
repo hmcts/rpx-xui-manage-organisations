@@ -67,7 +67,7 @@ describe('Share Case Effects', () => {
     addMatchers();
   }));
 
-  xdescribe('addShareAssignedCases$', () => {
+  describe('addShareAssignedCases$', () => {
     it('should add share assigned case action', () => {
       const action = new AddShareAssignedCases({
         sharedCases: [

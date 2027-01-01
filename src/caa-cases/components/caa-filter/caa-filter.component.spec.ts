@@ -210,7 +210,7 @@ describe('CaaFilterComponent', () => {
     expect(component.emitErrorMessages.emit).toHaveBeenCalledTimes(2);
   });
 
-  xit('should show a validation error for the Assignee Name input field on the Assigned Cases filter', () => {
+  it('should show a validation error for the Assignee Name input field on the Assigned Cases filter', () => {
     component.caaCasesPageType = CaaCasesPageType.AssignedCases;
     fixture.detectChanges();
     const assigneeNameOptionRadioButton = nativeElement.querySelector('#caa-filter-assignee-name');
@@ -229,7 +229,7 @@ describe('CaaFilterComponent', () => {
     expect(component.emitErrorMessages.emit).toHaveBeenCalledWith(component.errorMessages);
   });
 
-  xit('should clear the validation error for the Assignee Name input field when a different option is chosen', () => {
+  it('should clear the validation error for the Assignee Name input field when a different option is chosen', () => {
     component.caaCasesPageType = CaaCasesPageType.AssignedCases;
     fixture.detectChanges();
     let radioButton = nativeElement.querySelector('#caa-filter-assignee-name');

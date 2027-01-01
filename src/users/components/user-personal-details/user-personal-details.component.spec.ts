@@ -30,7 +30,7 @@ describe('UserPersonalDetailsComponent', () => {
     component = fixture.componentInstance;
   });
 
-  xdescribe('Existing user is provided', () => {
+  describe('Existing user is provided', () => {
     beforeEach(() => {
       component.user = knownUser;
       fixture.detectChanges();
@@ -49,14 +49,14 @@ describe('UserPersonalDetailsComponent', () => {
       expect(component.personalDetailForm.controls.firstName.disabled).toBeTrue();
       expect(component.personalDetailForm.controls.lastName.disabled).toBeTrue();
 
-      const firstNameElement = fixture.nativeElement.querySelector('[id="firstName"]') as HTMLInputElement;
-      expect(firstNameElement.value).toBe(knownUser.firstName);
+      const firstNameElement = fixture.nativeElement.querySelector('[id="firstName"]') as HTMLElement;
+      expect(firstNameElement.textContent?.trim()).toBe(knownUser.firstName);
 
-      const lastNameElement = fixture.nativeElement.querySelector('[id="lastName"]') as HTMLInputElement;
-      expect(lastNameElement.value).toBe(knownUser.lastName);
+      const lastNameElement = fixture.nativeElement.querySelector('[id="lastName"]') as HTMLElement;
+      expect(lastNameElement.textContent?.trim()).toBe(knownUser.lastName);
 
-      const emailElement = fixture.nativeElement.querySelector('[id="email"]') as HTMLInputElement;
-      expect(emailElement.value).toBe(knownUser.email);
+      const emailElement = fixture.nativeElement.querySelector('[id="email"]') as HTMLElement;
+      expect(emailElement.textContent?.trim()).toBe(knownUser.email);
     });
   });
 

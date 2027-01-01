@@ -27,7 +27,8 @@ class CustomRouterStateSerializer implements RouterStateSerializer<RouterStateUr
 
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
-  template: ''
+  template: '',
+  standalone: false
 })
 class ListMockComponent {}
 
@@ -64,7 +65,7 @@ describe('Router Selectors', () => {
     router = TestBed.inject(Router);
   });
 
-  xdescribe('getRouterStateUrl', () => {
+  describe('getRouterStateUrl', () => {
     it('should retrieve routerState', (done) => {
       const result = {
         routerX: {

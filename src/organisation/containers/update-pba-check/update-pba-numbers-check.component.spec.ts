@@ -146,7 +146,7 @@ describe('UpdatePbaNumbersCheckComponent', () => {
     });
   });
 
-  xdescribe('when there is a pending PBA to remove', () => {
+  describe('when there is a pending PBA to remove', () => {
     const REMOVE_NUMBER = 'test';
     const MOCK_PENDING_REMOVE: OrganisationDetails = getMockOrganisation([], [{ pbaNumber: REMOVE_NUMBER }]);
 

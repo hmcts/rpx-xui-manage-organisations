@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { combineLatest, Observable, of } from 'rxjs';
 import { catchError, map, shareReplay, take, tap } from 'rxjs/operators';
 import { Store, select } from '@ngrx/store';
@@ -24,6 +24,7 @@ export const SITEMAP_SECTIONS: SitemapSection[] = sitemapSections;
 @Component({
   selector: 'app-sitemap',
   templateUrl: './sitemap.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class SitemapComponent {

@@ -7,6 +7,7 @@ import { CompanyHouseDetailsMessage } from '../../../register-org/models';
 import { buildMockStoreProviders } from '../../testing/mock-store-state';
 import { RegisterOrgService } from '../../services/register-org.service';
 import { CompanyHouseDetailsComponent } from './company-house-details.component';
+import { SharedModule } from '../../../shared/shared.module';
 
 describe('CompanyHouseDetailsComponent', () => {
   let component: CompanyHouseDetailsComponent;
@@ -25,7 +26,7 @@ describe('CompanyHouseDetailsComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [CompanyHouseDetailsComponent],
-      imports: [RouterTestingModule, ReactiveFormsModule, ExuiCommonLibModule],
+      imports: [SharedModule, RouterTestingModule, ReactiveFormsModule, ExuiCommonLibModule],
       providers: [
         { provide: RegisterOrgService, useValue: service },
         ...buildMockStoreProviders()

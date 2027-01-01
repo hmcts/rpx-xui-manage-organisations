@@ -1,5 +1,5 @@
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -9,6 +9,7 @@ import { EnvironmentService } from '../../../shared/services/environment.service
 import { ENVIRONMENT_CONFIG } from '../../../models/environmentConfig.model';
 import { BeforeYouStartComponent } from './before-you-start.component';
 import { mockEnvironmentConfig } from '../../../shared/services/environment.service.spec';
+import { SharedModule } from '../../../shared/shared.module';
 
 describe('BeforeYouStartComponent', () => {
   let component: BeforeYouStartComponent;
@@ -22,12 +23,12 @@ describe('BeforeYouStartComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [BeforeYouStartComponent],
-      imports: [RouterTestingModule, ReactiveFormsModule, ExuiCommonLibModule],
+      imports: [SharedModule, RouterTestingModule, ReactiveFormsModule, ExuiCommonLibModule],
       providers: [
         EnvironmentService,
         { provide: ENVIRONMENT_CONFIG, useValue: mockEnvironmentConfig },
         { provide: Router, useValue: mockRouter },
-        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClient(withXhr(), withInterceptorsFromDi()),
         provideHttpClientTesting()
       ]
     })

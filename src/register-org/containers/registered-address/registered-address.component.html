@@ -1,4 +1,4 @@
-<main id="content" class="govuk-main-wrapper" role="main" tabindex="-1">
+<main appRegistrationPageTitle id="content" class="govuk-main-wrapper" role="main" tabindex="-1">
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
       <!-- go back to previous page if not on international page, reset page otherwise -->
@@ -9,7 +9,7 @@
         <a class="govuk-back-link"
         href="javascript:void(0)" (click)="onBack(true)">Back</a>
       }
-      <xuilib-hmcts-error-summary [errorMessages]="addressErrors" [header]="'There is a problem'"></xuilib-hmcts-error-summary>
+      <app-hmcts-error-summary [errorMessages]="addressErrors" [header]="'There is a problem'"></app-hmcts-error-summary>
       <span class="govuk-caption-xl">Register an organisation</span>
       <h1 class="govuk-heading-xl">{{headingText}}</h1>
       <hr>
@@ -17,7 +17,7 @@
           <p class="govuk-hint">Add the main address of your organisation.
             If registered with Companies House,
             add the address listed in the
-            <a class="govuk-link" href="https://www.gov.uk/get-information-about-a-company" target="_blank">company
+            <a class="govuk-link" href="https://www.gov.uk/get-information-about-a-company" target="_blank" aria-description="Opens in a new tab">company
             information register</a>.
           </p>
         }

@@ -297,14 +297,20 @@ export async function collectWaveLikeAccessibilityViolations(page: Page): Promis
       .filter((table) => table.querySelectorAll('th, [role="columnheader"], [role="rowheader"]').length === 0)
       .forEach((table) => add(violations, 'table-headers', 'Data tables should expose row or column headers.', table));
 
-    Array.from(document.querySelectorAll('.govuk-error-summary a[href]')).forEach((link) => {
-      const href = link.getAttribute('href') ?? '';
-      if (!href.startsWith('#')) {
-        add(violations, 'error-summary-target', 'Error summary links should target controls on the same page.', link);
-        return;
-      }
-      if (!document.getElementById(decodeURIComponent(href.slice(1)))) {
-        add(violations, 'error-summary-target', `Error summary link target "${href}" does not exist.`, link);
+    const currentUrl = new URL(document.URL);
+    Array.from(document.querySelectorAll<HTMLAnchorElement>('.govuk-error-summary a[href]')).forEach((link) => {
+      try {
+        const destination = new URL(link.href);
+        if (!destination.hash || destination.origin !== currentUrl.origin ||
+          destination.pathname !== currentUrl.pathname || destination.search !== currentUrl.search) {
+          add(violations, 'error-summary-target', 'Error summary links should target controls on the same page.', link);
+          return;
+        }
+        if (!document.getElementById(decodeURIComponent(destination.hash.slice(1)))) {
+          add(violations, 'error-summary-target', `Error summary link target "${destination.hash}" does not exist.`, link);
+        }
+      } catch {
+        add(violations, 'error-summary-target', 'Error summary links should have a valid URL and fragment.', link);
       }
     });
 

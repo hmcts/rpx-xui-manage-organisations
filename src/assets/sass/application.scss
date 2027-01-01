@@ -28,6 +28,18 @@ $hmcts-page-width: 1220px;
 }
 @import "@hmcts/frontend/all";
 
+// Keep the header line heights from before the Sass upgrade. Sass 1.92+
+// emits the HMCTS header's 25px base declaration after its nested media queries.
+.hmcts-header__link {
+  @include govuk-media-query($from: tablet) {
+    line-height: 1.25;
+  }
+
+  @include govuk-media-query($media-type: print) {
+    line-height: 1.15;
+  }
+}
+
 .jui-editor__content {
   @extend .govuk-textarea;
 }

@@ -3,7 +3,7 @@ import { select, Store, StoreModule } from '@ngrx/store';
 import { LoadPageItemsSuccess } from '../actions';
 import { LoadPageItems, SubmitFormDataFail } from '../actions/registration.actions';
 import { reducers } from '../index';
-import { RegistrationFormState } from '../reducers/registration.reducer';
+import { initialState, RegistrationFormState } from '../reducers/registration.reducer';
 import { getErrorMessages, getRegistrationPages, getRegistrationState } from './registration.selectors';
 
 describe('Registration selectors', () => {
@@ -20,19 +20,16 @@ describe('Registration selectors', () => {
     spyOn(store, 'dispatch').and.callThrough();
   });
 
-  xdescribe('getRegistrationState', () => {
+  describe('getRegistrationState', () => {
     it('should return registration state', () => {
       let result;
       store.pipe(select(getRegistrationState)).subscribe((value) => {
         result = value;
       });
-      expect(result).toEqual({ pages: {}, pagesValues: {}, loaded: false, loading: false, submitted: false });
+      expect(result).toEqual(initialState);
 
       store.dispatch(new LoadPageItems('hello-world'));
-      expect(result).toEqual({
-        ...result,
-        loading: true
-      });
+      expect(result).toEqual({ ...initialState, loading: true });
     });
   });
 

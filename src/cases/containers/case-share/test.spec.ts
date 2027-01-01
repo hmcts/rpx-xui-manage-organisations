@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, RouterStateSnapshot } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -26,7 +26,9 @@ class CustomRouterStateSerializer implements RouterStateSerializer<RouterStateUr
 }
 
 @Component({
-  template: ''
+  changeDetection: ChangeDetectionStrategy.Eager,
+  template: '',
+  standalone: false
 })
 class ListMockComponent {}
 
@@ -63,7 +65,7 @@ describe('Router Selectors', () => {
     router = TestBed.inject(Router);
   });
 
-  xdescribe('getRouterStateUrl', () => {
+  describe('getRouterStateUrl', () => {
     it('should retrieve routerState', (done) => {
       const result = {
         routerX: {

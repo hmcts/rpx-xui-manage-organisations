@@ -1,13 +1,13 @@
-<main id="content" class="govuk-main-wrapper" role="main" tabindex="-1">
+<main appRegistrationPageTitle id="content" class="govuk-main-wrapper" role="main" tabindex="-1">
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
       <button class="govuk-js-back-link xui-back-button-margin" (click)="onBack()">Back</button>
-      <xuilib-hmcts-error-summary [errorMessages]="validationErrors" [header]="'There is a problem'"></xuilib-hmcts-error-summary>
+      <app-hmcts-error-summary [errorMessages]="validationErrors" [header]="'There is a problem'"></app-hmcts-error-summary>
       <span class="govuk-caption-xl">Register an organisation</span>
       <h1 class="govuk-heading-xl">Provide your contact details</h1>
       <hr>
         <p class="govuk-body govuk-!-margin-top-4">HMCTS will use these details to register you as your organisation's MyHMCTS administrator.
-          See the <a class="govuk-link" href="https://www.gov.uk/guidance/register-for-myhmcts-online-case-management-for-legal-professionals" target="_blank">MyHMCTS guidance on GOV.UK</a>.
+          See the <a class="govuk-link" href="https://www.gov.uk/guidance/register-for-myhmcts-online-case-management-for-legal-professionals" target="_blank" aria-description="Opens in a new tab">MyHMCTS guidance on GOV.UK</a>.
         </p>
         <form [formGroup]="contactDetailsFormGroup">
           <div class="govuk-form-group" [ngClass]="{'govuk-form-group--error': firstNameError}">

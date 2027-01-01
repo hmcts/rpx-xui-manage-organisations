@@ -7,7 +7,7 @@
   ></xuilib-cookie-banner>
 }
 
-<a [routerLink]="" fragment="{{mainContentId}}" class="govuk-skip-link" (click)="onFocusMainContent()">Skip to main content</a>
+<a href="#content" class="govuk-skip-link" (click)="onFocusMainContent($event)">Skip to main content</a>
 <app-loader></app-loader>
 
 <app-header

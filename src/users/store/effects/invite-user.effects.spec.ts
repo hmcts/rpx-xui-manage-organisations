@@ -1,5 +1,5 @@
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { addMatchers, cold, hot, initTestScheduler } from 'jasmine-marbles';
@@ -34,7 +34,7 @@ describe('Invite User Effects', () => {
         },
         fromUsersEffects.InviteUserEffects,
         provideMockActions(() => actions$),
-        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClient(withXhr(), withInterceptorsFromDi()),
         provideHttpClientTesting()
       ]
     });
@@ -197,9 +197,10 @@ describe('Invite User Effects', () => {
     });
   });
 
-  xdescribe('saveUser$ error', () => {
+  describe('saveUser$ error', () => {
     it('should return InviteUserFail', waitForAsync(() => {
-      inviteUsersServiceMock.inviteUser.and.returnValue(throwError(() => new Error()));
+      const error = { apiError: 'Invite request failed', message: 'Invite request failed' };
+      inviteUsersServiceMock.inviteUser.and.returnValue(throwError(() => ({ error, message: error.message })));
       const requestPayload = {
         firstName: 'Captain',
         lastName: 'Caveman',
@@ -208,11 +209,11 @@ describe('Invite User Effects', () => {
         resendInvite: false
       };
       const action = new fromUsersActions.SendInviteUser(requestPayload);
-      const completion = new fromUsersActions.InviteUserFail(new Error());
+      const completion = new fromUsersActions.InviteUserFail(error);
       actions$ = hot('-a', { a: action });
       const expected = cold('-b', { b: completion });
       expect(effects.saveUser$).toBeObservable(expected);
-      expect(loggerService.error).toHaveBeenCalled();
+      expect(loggerService.error).toHaveBeenCalledWith(error.message);
     }));
   });
 });
